@@ -36,7 +36,7 @@ typedef struct {
 
 #define NUM_KANGAROOS 16384       // PROVEN STABLE: 16K kangaroos @ 100M jumps/sec
 #define JUMP_TABLE_SIZE 256       // Precomputed jump points
-#define DP_MASK 0x00000003        // 30 bits = 1 in ~1B points (very rare for proper collection)
+#define DP_MASK 0x00FFFFFF        // 24 bits = 1 in ~16.7M points (high DP rate)
 #define MAX_DP_STORAGE 100000000  // 100M - no practical limit
 
 // ============================================================================
