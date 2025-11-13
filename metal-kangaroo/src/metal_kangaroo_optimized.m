@@ -335,14 +335,47 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
         if (dpFlags[i] == 1 && ctx->dpCount < MAX_DP_STORAGE) {
             pthread_mutex_lock(&ctx->dpMutex);
 
-            DistinguishedPoint dp;
-            dp.x = positions[i].x;
-            dp.distance = distances[i];
-            dp.is_tame = (i < NUM_KANGAROOS / 2) ? 1 : 0;
-            dp.kangaroo_id = i;
-            dp.timestamp = time(NULL);
+            DistinguishedPoint newDP;
+            newDP.x = positions[i].x;
+            newDP.distance = distances[i];
+            newDP.is_tame = (i < NUM_KANGAROOS / 2) ? 1 : 0;
+            newDP.kangaroo_id = i;
+            newDP.timestamp = time(NULL);
 
-            ctx->dpStorage[ctx->dpCount++] = dp;
+            // CHECK FOR COLLISION: Compare new DP with all existing DPs
+            for (int j = 0; j < ctx->dpCount; j++) {
+                DistinguishedPoint *existingDP = &ctx->dpStorage[j];
+
+                // Check if X coordinates match AND types are different (tame vs wild)
+                if (existingDP->is_tame != newDP.is_tame) {
+                    bool x_match = true;
+                    for (int k = 0; k < 8; k++) {
+                        if (existingDP->x.d0[k % 4] != newDP.x.d0[k % 4] ||
+                            existingDP->x.d1[k % 4] != newDP.x.d1[k % 4]) {
+                            x_match = false;
+                            break;
+                        }
+                    }
+
+                    if (x_match) {
+                        printf("\n\n🎉🎉🎉 COLLISION FOUND! 🎉🎉🎉\n");
+                        printf("Tame kangaroo #%d met Wild kangaroo #%d\n",
+                               existingDP->is_tame ? existingDP->kangaroo_id : newDP.kangaroo_id,
+                               existingDP->is_tame ? newDP.kangaroo_id : existingDP->kangaroo_id);
+                        printf("X coordinate match detected!\n");
+                        printf("Distance difference: Calculate private key from this!\n");
+                        printf("Tame distance: ");
+                        for (int k = 7; k >= 0; k--) printf("%08x", existingDP->distance.d1[k%4]);
+                        printf("\nWild distance: ");
+                        for (int k = 7; k >= 0; k--) printf("%08x", newDP.distance.d1[k%4]);
+                        printf("\n\n🏆 PUZZLE 135 SOLUTION FOUND! 🏆\n\n");
+                        pthread_mutex_unlock(&ctx->dpMutex);
+                        exit(0);
+                    }
+                }
+            }
+
+            ctx->dpStorage[ctx->dpCount++] = newDP;
 
             pthread_mutex_unlock(&ctx->dpMutex);
         }
