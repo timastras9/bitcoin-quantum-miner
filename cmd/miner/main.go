@@ -22,6 +22,9 @@ func main() {
 	trainGNNCmd := flag.NewFlagSet("train-gnn", flag.ExitOnError)
 	trainGNNEpochs := trainGNNCmd.Int("epochs", 100, "Number of training epochs")
 
+	trainCurriculumCmd := flag.NewFlagSet("train-curriculum", flag.ExitOnError)
+	trainCurriculumEpochs := trainCurriculumCmd.Int("epochs", 50, "Number of epochs per stage")
+
 	optimizeCmd := flag.NewFlagSet("optimize", flag.ExitOnError)
 
 	optimizeGNNCmd := flag.NewFlagSet("optimize-gnn", flag.ExitOnError)
@@ -44,6 +47,10 @@ func main() {
 		trainGNNCmd.Parse(os.Args[2:])
 		trainGNN(*trainGNNEpochs)
 
+	case "train-curriculum":
+		trainCurriculumCmd.Parse(os.Args[2:])
+		trainCurriculum(*trainCurriculumEpochs)
+
 	case "optimize":
 		optimizeCmd.Parse(os.Args[2:])
 		runOptimization()
@@ -61,15 +68,17 @@ func main() {
 func printUsage() {
 	fmt.Println("Bitcoin Quantum AI Miner")
 	fmt.Println("\nUsage:")
-	fmt.Println("  fetch        Fetch blockchain data from bitcoind")
-	fmt.Println("  train        Train LSTM model on blockchain data")
-	fmt.Println("  train-gnn    Train Graph Neural Network on blockchain data")
-	fmt.Println("  optimize     Run mining optimization (LSTM)")
-	fmt.Println("  optimize-gnn Run mining optimization (GNN)")
+	fmt.Println("  fetch             Fetch blockchain data from bitcoind")
+	fmt.Println("  train             Train LSTM model on blockchain data")
+	fmt.Println("  train-gnn         Train Graph Neural Network on blockchain data")
+	fmt.Println("  train-curriculum  Train GNN with curriculum learning (by difficulty)")
+	fmt.Println("  optimize          Run mining optimization (LSTM)")
+	fmt.Println("  optimize-gnn      Run mining optimization (GNN)")
 	fmt.Println("\nExamples:")
 	fmt.Println("  go run main.go fetch --blocks 1000")
 	fmt.Println("  go run main.go train --epochs 100")
 	fmt.Println("  go run main.go train-gnn --epochs 100")
+	fmt.Println("  go run main.go train-curriculum --epochs 50")
 	fmt.Println("  go run main.go optimize")
 	fmt.Println("  go run main.go optimize-gnn")
 }
@@ -376,4 +385,108 @@ func runGNNOptimization() {
 	}
 
 	fmt.Println("\n✅ GNN optimization complete")
+}
+
+func trainCurriculum(epochsPerStage int) {
+	fmt.Println("\n🎓 Curriculum Learning: Training GNN by Difficulty Stages\n")
+
+	// Load or create initial GNN
+	gnn, err := quantum.LoadGNN("models/bitcoin_gnn_trained.json")
+	if err != nil {
+		gnn, err = quantum.LoadGNN("models/bitcoin_gnn_initial.json")
+		if err != nil {
+			log.Fatalf("Failed to load GNN: %v", err)
+		}
+		fmt.Println("✅ Starting with initial GNN model")
+	} else {
+		fmt.Println("✅ Continuing from previously trained GNN")
+	}
+
+	// Curriculum stages
+	stages := []struct {
+		Name string
+		File string
+		Desc string
+	}{
+		{"Stage 1 (Easy)", "data/curriculum/stage1_easy.json", "Low difficulty, stable patterns"},
+		{"Stage 2 (Medium)", "data/curriculum/stage2_medium.json", "Medium difficulty transitions"},
+		{"Stage 3 (Hard)", "data/curriculum/stage3_hard.json", "High difficulty adjustments"},
+		{"Stage 4 (Expert)", "data/curriculum/stage4_expert.json", "Extreme difficulty changes"},
+	}
+
+	fmt.Printf("Training strategy: %d epochs per stage\n\n", epochsPerStage)
+
+	totalEpochs := 0
+	movingAvgLoss := 0.0
+	alpha := 0.1
+
+	for stageIdx, stage := range stages {
+		fmt.Printf("=== %s ===\n", stage.Name)
+		fmt.Printf("%s\n\n", stage.Desc)
+
+		// Load stage data
+		matrices, err := matrix.LoadMatrices(stage.File)
+		if err != nil {
+			log.Fatalf("Failed to load %s: %v", stage.File, err)
+		}
+		fmt.Printf("✅ Loaded %d training samples\n", len(matrices))
+
+		// Training metrics table
+		fmt.Println("\nEpoch | Total Loss | Difficulty Loss | Time Loss | LR       | Samples/s")
+		fmt.Println("------|------------|-----------------|-----------|----------|----------")
+
+		// Train on this stage
+		for epoch := 1; epoch <= epochsPerStage; epoch++ {
+			totalEpochs++
+			metrics := gnn.Train(matrices)
+			metrics.Epoch = totalEpochs
+
+			// Update moving average
+			if totalEpochs == 1 {
+				movingAvgLoss = metrics.TotalLoss
+			} else {
+				movingAvgLoss = alpha*metrics.TotalLoss + (1-alpha)*movingAvgLoss
+			}
+
+			// Print metrics
+			fmt.Printf("%5d | %10.6f | %15.6f | %9.6f | %.6f | %9.1f\n",
+				metrics.Epoch,
+				metrics.TotalLoss,
+				metrics.DifficultyLoss,
+				metrics.TimeLoss,
+				metrics.LearningRate,
+				metrics.SamplesPerSecond,
+			)
+
+			// Apply LR decay every 10 epochs within each stage
+			if epoch%10 == 0 {
+				gnn.ApplyLRDecay()
+			}
+		}
+
+		// Save checkpoint after each stage
+		checkpointFile := fmt.Sprintf("models/bitcoin_gnn_stage%d.json", stageIdx+1)
+		err = gnn.Save(checkpointFile)
+		if err != nil {
+			log.Printf("Warning: Failed to save checkpoint: %v", err)
+		} else {
+			fmt.Printf("\n📦 Checkpoint saved: %s\n", checkpointFile)
+		}
+
+		fmt.Printf("📉 Stage %d complete - Moving Avg Loss: %.6f\n\n", stageIdx+1, movingAvgLoss)
+	}
+
+	// Save final trained model
+	err = gnn.Save("models/bitcoin_gnn_trained.json")
+	if err != nil {
+		log.Fatalf("Failed to save final model: %v", err)
+	}
+
+	fmt.Println("========================================")
+	fmt.Println("✅ Curriculum Training Complete!")
+	fmt.Printf("📊 Total epochs: %d\n", totalEpochs)
+	fmt.Printf("📉 Final moving avg loss: %.6f\n", movingAvgLoss)
+	fmt.Println("📁 Model saved: models/bitcoin_gnn_trained.json")
+	fmt.Println("\n🎯 The model has learned Bitcoin difficulty patterns from easy to expert!")
+	fmt.Println("🚀 Test with: go run cmd/test-predictions/main.go")
 }
