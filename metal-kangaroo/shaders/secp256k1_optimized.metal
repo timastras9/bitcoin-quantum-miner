@@ -400,16 +400,16 @@ kernel void init_kangaroos_optimized(
     device AffinePoint* positions [[buffer(1)]],
     uint gid [[thread_position_in_grid]])
 {
-    uint256 k = start_keys[gid];
-
+    // TEMP: Just write G directly to test if GPU writes work
     AffinePoint g;
     g.x = GX;
     g.y = GY;
-    g.is_infinity = false;
+    g.is_infinity = 0;
+    g.padding[0] = 0;
+    g.padding[1] = 0;
+    g.padding[2] = 0;
 
-    // Use optimized scalar mult
-    JacobianPoint result_jac = scalar_mult_windowed(k, g);
-    positions[gid] = to_affine(result_jac);
+    positions[gid] = g;
 }
 
 kernel void kangaroo_jump_optimized(

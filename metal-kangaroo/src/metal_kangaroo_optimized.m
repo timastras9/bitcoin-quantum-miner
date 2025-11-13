@@ -434,10 +434,15 @@ void solve_puzzle(MetalKangarooContext *ctx,
     [initBuffer commit];
     [initBuffer waitUntilCompleted];
 
-    // Debug: Check if positions were initialized
+    // Debug: Check if GPU wrote anything
     ECPoint *positions = (ECPoint*)[ctx->positionsBuffer contents];
-    printf("✅ GPU initialized! Position[0].x.d0[0] = 0x%08x, Position[0].x.d0[1] = 0x%08x\n",
-           positions[0].x.d0[0], positions[0].x.d0[1]);
+    printf("✅ GPU initialized!\n");
+    printf("   Position[0].x.d0[0] = 0x%08x\n", positions[0].x.d0[0]);
+    printf("   Position[0].x.d0[1] = 0x%08x\n", positions[0].x.d0[1]);
+    printf("   Position[0].x.d0[2] = 0x%08x\n", positions[0].x.d0[2]);
+    printf("   Position[0].x.d0[3] = 0x%08x\n", positions[0].x.d0[3]);
+    printf("   Position[0].is_infinity = %u\n", positions[0].is_infinity);
+
     fflush(stdout);
 
     printf("🚀 Starting OPTIMIZED GPU kangaroo hunt...\n\n");
