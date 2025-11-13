@@ -395,10 +395,11 @@ void solve_puzzle(MetalKangarooContext *ctx,
     printf("\n🦘 OPTIMIZED METAL POLLARD'S KANGAROO\n");
     printf("═══════════════════════════════════════════════════════\n");
     printf("🎯 Target Public Key X: %s\n", targetPubKeyX);
-    printf("📊 GPU Workers: %d (4x optimized)\n", NUM_KANGAROOS);
+    printf("📊 GPU Workers: %d\n", NUM_KANGAROOS);
     printf("🦘 Distinguished Point Mask: 0x%08X\n", DP_MASK);
     printf("⚡ Using Jacobian coordinates for fast EC ops\n");
     printf("═══════════════════════════════════════════════════════\n\n");
+    fflush(stdout);  // Show startup immediately
 
     // Initialize starting positions
     uint256_t *startKeys = (uint256_t*)[ctx->startKeysBuffer contents];
@@ -445,6 +446,7 @@ void solve_puzzle(MetalKangarooContext *ctx,
 
             printf("🦘 Jumps: %llu | DPs: %d | %.0f jumps/sec | %lds elapsed\n",
                    ctx->totalJumps, ctx->dpCount, rate, elapsed);
+            fflush(stdout);  // Force output immediately
         }
     }
 }
