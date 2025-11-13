@@ -36,7 +36,7 @@ typedef struct {
 
 #define NUM_KANGAROOS 16384       // PROVEN STABLE: 16K kangaroos @ 100M jumps/sec
 #define JUMP_TABLE_SIZE 256       // Precomputed jump points
-#define DP_MASK 0x0000FFFF        // 16 bits = 1 in 65K points (good rate)
+#define DP_MASK 0x00FFFFFF        // 24 bits zero = 1 in 16.7M points
 #define MAX_DP_STORAGE 50000000   // 50 million - essentially unlimited
 
 // ============================================================================
@@ -368,10 +368,10 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
         }
     }
 
-    // Debug: print DP collection stats every 1000 rounds
+    // Debug: print DP collection stats every 10000 rounds (less verbose)
     static int roundCount = 0;
     roundCount++;
-    if (roundCount % 1000 == 0) {
+    if (roundCount % 10000 == 0) {
         printf("[DP DEBUG] Round %d: Found %d DPs this round, collected %d, total %d\n",
                roundCount, dpsFoundThisRound, dpsCollectedThisRound, ctx->dpCount);
     }
