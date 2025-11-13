@@ -364,25 +364,21 @@ func intelligentSample(targetPubX, rangeStart, rangeEnd *big.Int, puzzleNum int,
 	// Exhaustive or aggressive sampling for higher puzzles
 	// NO HOP LIMITS - will search entire range!
 
-	// Step size strategy based on puzzle difficulty
-	// Using smaller steps for better coverage
+	// Step size strategy - use exhaustive search for higher accuracy
+	// Keys can be at ANY position, so we need dense coverage
 	var baseStep int64
-	if puzzleNum <= 20 {
-		baseStep = 1 // Puzzles 16-20: exhaustive (guarantees finding)
-	} else if puzzleNum <= 22 {
-		baseStep = 1 // Puzzles 21-22: exhaustive
-	} else if puzzleNum <= 24 {
-		baseStep = 10 // Puzzles 23-24: step = 10
-	} else if puzzleNum <= 26 {
-		baseStep = 100 // Puzzles 25-26: step = 100
-	} else if puzzleNum <= 28 {
-		baseStep = 500 // Puzzles 27-28: step = 500
+	if puzzleNum <= 27 {
+		baseStep = 1 // Puzzles 16-27: exhaustive (guarantees finding)
 	} else if puzzleNum <= 30 {
-		baseStep = 1000 // Puzzles 29-30: step = 1000
+		baseStep = 10 // Puzzles 28-30: step = 10
+	} else if puzzleNum <= 33 {
+		baseStep = 100 // Puzzles 31-33: step = 100
 	} else if puzzleNum <= 35 {
-		baseStep = 10000 // Puzzles 31-35: step = 10K
+		baseStep = 1000 // Puzzles 34-35: step = 1K
+	} else if puzzleNum <= 38 {
+		baseStep = 10000 // Puzzles 36-38: step = 10K
 	} else {
-		baseStep = 100000 // Puzzles 36+: step = 100K
+		baseStep = 100000 // Puzzles 39+: step = 100K
 	}
 
 	// Apply optimization factor
