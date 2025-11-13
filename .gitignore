@@ -1,0 +1,40 @@
+# Binaries
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Dependency directories
+vendor/
+
+# Go workspace file
+go.work
+
+# Data files
+data/blockchain/*.csv
+data/blockchain/*.db
+data/blockchain/*.json
+
+# Trained models (keep pre-trained, ignore newly trained)
+models/*_trained.json
+
+# Config files with secrets
+config/config.yaml
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db

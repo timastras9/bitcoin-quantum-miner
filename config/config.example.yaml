@@ -1,0 +1,24 @@
+# Bitcoin Quantum Miner Configuration
+
+bitcoin:
+  rpc_host: "localhost:8332"
+  rpc_user: "bitcoin"
+  rpc_password: "your_rpc_password_here"
+  network: "mainnet"  # or "testnet", "regtest"
+
+mining:
+  mode: "optimize"  # "optimize" = predictions only, "mine" = actual mining (future)
+  pool_url: ""  # Leave empty for solo mining
+  pool_user: ""
+  pool_password: ""
+
+ai:
+  model_path: "models/hybrid_chat_model.json"
+  training_data: "data/blockchain/training_data.json"
+  batch_size: 64
+  learning_rate: 0.001
+  epochs: 100
+
+data:
+  fetch_blocks: 1000  # Number of historical blocks to fetch
+  update_interval: 600  # Seconds between blockchain data updates
