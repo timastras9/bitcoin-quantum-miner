@@ -116,7 +116,8 @@ func main() {
 			privateKey := big.NewInt(knownPuzzles[puzzleNum])
 			pubX, pubY := puzzle.PrivateKeyToPublicKey(privateKey)
 
-			bits := puzzleNum
+			// Calculate actual bit length of the key (not puzzle number!)
+			bits := privateKey.BitLen()
 			rangeStart := new(big.Int).Lsh(big.NewInt(1), uint(bits-1))
 			rangeEnd := new(big.Int).Lsh(big.NewInt(1), uint(bits))
 

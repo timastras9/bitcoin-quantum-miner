@@ -38,3 +38,23 @@ Bitcoin Address: 1A8CGNqaq3Xa6Nthbad5JRvb6dyXM6bcAJ
 Estimated Prize: ~2.2 BTC
 ===========================================
 
+
+=== PUZZLE #21 SOLVED - 2025-11-13 00:21:26 ===
+Private Key (HEX): 0000000000000000000000000000000000000000000000000000000000155555
+Private Key (DEC): 1398101
+Public Key X: 754d90fe5bf7cfdc7eac12f4a639fc15f91a4e38dce0fe59857e12700e44d991
+Public Key Y: 022708757e65c36714d0c4c49ddbbb146ae2f0151c57b6e8bcd8eacc561e34f4
+Bitcoin Address: 1Q1dZAQ9VR2KfXLNtY3M1YKHEvnhBbAkNw
+Estimated Prize: ~2.1 BTC
+===========================================
+
+
+=== PUZZLE #22 SOLVED - 2025-11-13 00:21:37 ===
+Private Key (HEX): 000000000000000000000000000000000000000000000000000000000022c3ee
+Private Key (DEC): 2278382
+Public Key X: c4bd66267f7c3428455649ffe2c80a63293d0e5d4c5ef1ac5cf3a9f1cf5f5b4d
+Public Key Y: 18b3aa7c86da325a585622ddabf9bf31ce151cc6c7a9407178e6ca3f9db7cb9f
+Bitcoin Address: 1A8CGNqaq3Xa6Nthbad5JRvb6dyXM6bcAJ
+Estimated Prize: ~2.2 BTC
+===========================================
+
