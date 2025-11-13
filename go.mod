@@ -1,4 +1,4 @@
-module github.com/nsicorp/bitcoin-quantum-miner
+module bitcoin-quantum-miner
 
 go 1.21
 

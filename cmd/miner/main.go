@@ -6,9 +6,9 @@ import (
 	"log"
 	"os"
 
-	"github.com/nsicorp/bitcoin-quantum-miner/pkg/bitcoin"
-	"github.com/nsicorp/bitcoin-quantum-miner/pkg/matrix"
-	"github.com/nsicorp/bitcoin-quantum-miner/pkg/quantum"
+	"bitcoin-quantum-miner/pkg/bitcoin"
+	"bitcoin-quantum-miner/pkg/matrix"
+	"bitcoin-quantum-miner/pkg/quantum"
 )
 
 func main() {
@@ -19,7 +19,12 @@ func main() {
 	trainCmd := flag.NewFlagSet("train", flag.ExitOnError)
 	trainEpochs := trainCmd.Int("epochs", 100, "Number of training epochs")
 
+	trainGNNCmd := flag.NewFlagSet("train-gnn", flag.ExitOnError)
+	trainGNNEpochs := trainGNNCmd.Int("epochs", 100, "Number of training epochs")
+
 	optimizeCmd := flag.NewFlagSet("optimize", flag.ExitOnError)
+
+	optimizeGNNCmd := flag.NewFlagSet("optimize-gnn", flag.ExitOnError)
 
 	if len(os.Args) < 2 {
 		printUsage()
@@ -35,9 +40,17 @@ func main() {
 		trainCmd.Parse(os.Args[2:])
 		trainModel(*trainEpochs)
 
+	case "train-gnn":
+		trainGNNCmd.Parse(os.Args[2:])
+		trainGNN(*trainGNNEpochs)
+
 	case "optimize":
 		optimizeCmd.Parse(os.Args[2:])
 		runOptimization()
+
+	case "optimize-gnn":
+		optimizeGNNCmd.Parse(os.Args[2:])
+		runGNNOptimization()
 
 	default:
 		printUsage()
@@ -48,13 +61,17 @@ func main() {
 func printUsage() {
 	fmt.Println("Bitcoin Quantum AI Miner")
 	fmt.Println("\nUsage:")
-	fmt.Println("  fetch     Fetch blockchain data from bitcoind")
-	fmt.Println("  train     Train AI model on blockchain data")
-	fmt.Println("  optimize  Run mining optimization")
+	fmt.Println("  fetch        Fetch blockchain data from bitcoind")
+	fmt.Println("  train        Train LSTM model on blockchain data")
+	fmt.Println("  train-gnn    Train Graph Neural Network on blockchain data")
+	fmt.Println("  optimize     Run mining optimization (LSTM)")
+	fmt.Println("  optimize-gnn Run mining optimization (GNN)")
 	fmt.Println("\nExamples:")
 	fmt.Println("  go run main.go fetch --blocks 1000")
 	fmt.Println("  go run main.go train --epochs 100")
+	fmt.Println("  go run main.go train-gnn --epochs 100")
 	fmt.Println("  go run main.go optimize")
+	fmt.Println("  go run main.go optimize-gnn")
 }
 
 func fetchBlockchainData(numBlocks int) {
@@ -116,12 +133,18 @@ func fetchBlockchainData(numBlocks int) {
 func trainModel(epochs int) {
 	fmt.Printf("\n🧠 Training Quantum LSTM AI Model (%d epochs)...\n", epochs)
 
-	// Load pre-trained model
-	model, err := quantum.LoadModel("models/hybrid_chat_model.json")
+	// Load model (try trained first, then initial)
+	model, err := quantum.LoadModel("models/bitcoin_miner_trained.json")
 	if err != nil {
-		log.Fatalf("Failed to load model: %v", err)
+		// Fall back to initial model
+		model, err = quantum.LoadModel("models/bitcoin_miner_initial.json")
+		if err != nil {
+			log.Fatalf("Failed to load model: %v", err)
+		}
+		fmt.Println("✅ Loaded initial Bitcoin mining model")
+	} else {
+		fmt.Println("✅ Loaded previously trained model")
 	}
-	fmt.Println("✅ Loaded pre-trained quantum model")
 
 	// Load training data
 	matrices, err := matrix.LoadMatrices("data/blockchain/training_data.json")
@@ -134,9 +157,8 @@ func trainModel(epochs int) {
 	fmt.Println("\nTraining...")
 	for epoch := 1; epoch <= epochs; epoch++ {
 		loss := model.Train(matrices)
-		if epoch%10 == 0 {
-			fmt.Printf("Epoch %d/%d - Loss: %.6f\n", epoch, epochs, loss)
-		}
+		// Print every epoch for better monitoring
+		fmt.Printf("Epoch %d/%d - Loss: %.6f\n", epoch, epochs, loss)
 	}
 
 	// Save trained model
@@ -215,4 +237,143 @@ func runOptimization() {
 	}
 
 	fmt.Println("\n✅ Optimization complete")
+}
+
+func trainGNN(epochs int) {
+	fmt.Printf("\n🧠 Training Graph Neural Network (%d epochs)...\n", epochs)
+
+	// Load GNN model (try trained first, then initial)
+	gnn, err := quantum.LoadGNN("models/bitcoin_gnn_trained.json")
+	if err != nil {
+		// Fall back to initial model
+		gnn, err = quantum.LoadGNN("models/bitcoin_gnn_initial.json")
+		if err != nil {
+			log.Fatalf("Failed to load GNN: %v", err)
+		}
+		fmt.Println("✅ Loaded initial Bitcoin GNN model")
+	} else {
+		fmt.Println("✅ Loaded previously trained GNN model")
+	}
+
+	// Load training data
+	matrices, err := matrix.LoadMatrices("data/blockchain/training_data.json")
+	if err != nil {
+		log.Fatalf("Failed to load training data: %v", err)
+	}
+	fmt.Printf("✅ Loaded %d training samples\n", len(matrices))
+
+	// Training with comprehensive metrics
+	fmt.Println("\n=== Training Metrics ===")
+	fmt.Println("Epoch | Total Loss | Difficulty Loss | Time Loss | LR       | Samples/s | Graph Size")
+	fmt.Println("------|------------|-----------------|-----------|----------|-----------|------------")
+
+	movingAvgLoss := 0.0
+	alpha := 0.1 // Exponential moving average smoothing factor
+
+	for epoch := 1; epoch <= epochs; epoch++ {
+		metrics := gnn.Train(matrices)
+		metrics.Epoch = epoch
+
+		// Update moving average
+		if epoch == 1 {
+			movingAvgLoss = metrics.TotalLoss
+		} else {
+			movingAvgLoss = alpha*metrics.TotalLoss + (1-alpha)*movingAvgLoss
+		}
+		metrics.MovingAvgLoss = movingAvgLoss
+
+		// Print detailed metrics
+		fmt.Printf("%5d | %10.6f | %15.6f | %9.6f | %.6f | %9.1f | %10d\n",
+			metrics.Epoch,
+			metrics.TotalLoss,
+			metrics.DifficultyLoss,
+			metrics.TimeLoss,
+			metrics.LearningRate,
+			metrics.SamplesPerSecond,
+			metrics.GraphSize,
+		)
+
+		// Apply learning rate decay every 10 epochs
+		if epoch%10 == 0 {
+			gnn.ApplyLRDecay()
+		}
+	}
+
+	// Save trained model
+	err = gnn.Save("models/bitcoin_gnn_trained.json")
+	if err != nil {
+		log.Fatalf("Failed to save trained GNN: %v", err)
+	}
+
+	fmt.Println("\n✅ GNN training complete!")
+	fmt.Printf("📉 Final Loss: %.6f (Moving Avg: %.6f)\n", movingAvgLoss, movingAvgLoss)
+}
+
+func runGNNOptimization() {
+	fmt.Println("\n⚡ Bitcoin Mining Optimization with GNN\n")
+
+	// Load trained GNN
+	gnn, err := quantum.LoadGNN("models/bitcoin_gnn_trained.json")
+	if err != nil {
+		// Fall back to initial model
+		gnn, err = quantum.LoadGNN("models/bitcoin_gnn_initial.json")
+		if err != nil {
+			log.Fatalf("Failed to load GNN: %v", err)
+		}
+		fmt.Println("⚠️  Using initial GNN model (train first for better results)")
+	} else {
+		fmt.Println("✅ Loaded trained GNN model")
+	}
+
+	// Connect to Bitcoin node
+	client, err := bitcoin.NewRPCClient("localhost:8332", "bitcoin", "password")
+	if err != nil {
+		log.Fatalf("Failed to connect to bitcoind: %v", err)
+	}
+	defer client.Close()
+
+	// Get current network state
+	height, err := client.GetBlockCount()
+	if err != nil {
+		log.Fatalf("Failed to get block count: %v", err)
+	}
+
+	fmt.Println("=== Current Network State ===")
+	fmt.Printf("Block Height: %d\n", height)
+
+	// Get recent blocks for graph analysis
+	recentBlocks := make([]bitcoin.BlockData, 0, 100)
+	for i := height - 100; i <= height; i++ {
+		blockData, err := client.GetBlockData(i)
+		if err != nil {
+			continue
+		}
+		recentBlocks = append(recentBlocks, blockData)
+	}
+
+	// Convert to matrices for GNN
+	currentState := matrix.ConvertBlocksToMatrices(recentBlocks)
+
+	// Run GNN predictions
+	fmt.Println("\n=== GNN Predictions ===")
+	prediction := gnn.Predict(currentState)
+
+	fmt.Printf("Next Block Difficulty: %.2f\n", prediction.Difficulty)
+	fmt.Printf("Estimated Hashrate: %.2f EH/s\n", prediction.Hashrate/1e18)
+	fmt.Printf("Mining Profitability Score: %.2f%%\n", prediction.Profitability*100)
+
+	// Mining recommendations
+	fmt.Println("\n=== Mining Recommendations ===")
+	if prediction.Profitability > 0.7 {
+		fmt.Println("🟢 OPTIMAL MINING WINDOW")
+		fmt.Println("   Recommendation: Mine now - high profitability predicted")
+	} else if prediction.Profitability > 0.4 {
+		fmt.Println("🟡 MODERATE CONDITIONS")
+		fmt.Println("   Recommendation: Standard mining operations")
+	} else {
+		fmt.Println("🔴 SUBOPTIMAL CONDITIONS")
+		fmt.Println("   Recommendation: Consider waiting - difficulty may adjust soon")
+	}
+
+	fmt.Println("\n✅ GNN optimization complete")
 }

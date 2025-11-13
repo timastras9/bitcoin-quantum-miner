@@ -7,7 +7,7 @@ import (
 	"math"
 	"os"
 
-	"github.com/nsicorp/bitcoin-quantum-miner/pkg/bitcoin"
+	"bitcoin-quantum-miner/pkg/bitcoin"
 )
 
 // TrainingMatrix represents a matrix for AI training

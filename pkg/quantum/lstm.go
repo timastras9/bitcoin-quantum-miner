@@ -7,16 +7,19 @@ import (
 	"math/rand"
 	"os"
 
-	"github.com/nsicorp/bitcoin-quantum-miner/pkg/matrix"
+	"bitcoin-quantum-miner/pkg/matrix"
 )
 
 // QuantumLSTM represents a quantum-inspired LSTM neural network
 type QuantumLSTM struct {
-	InputSize  int         `json:"input_size"`
-	HiddenSize int         `json:"hidden_size"`
-	OutputSize int         `json:"output_size"`
-	Weights    *Weights    `json:"weights"`
-	State      *LSTMState  `json:"-"` // Not serialized
+	InputSize    int         `json:"input_size"`
+	HiddenSize   int         `json:"hidden_size"`
+	OutputSize   int         `json:"output_size"`
+	Weights      *Weights    `json:"weights"`
+	State        *LSTMState  `json:"-"` // Not serialized
+	LearningRate float64     `json:"learning_rate"`
+	LRDecayRate  float64     `json:"lr_decay_rate"`
+	MinLR        float64     `json:"min_lr"`
 }
 
 // Weights stores all neural network weights
@@ -59,13 +62,28 @@ type Prediction struct {
 	Profitability float64
 }
 
+// TrainingMetrics stores detailed training metrics
+type TrainingMetrics struct {
+	Epoch            int
+	TotalLoss        float64
+	DifficultyLoss   float64
+	TimeLoss         float64
+	TxCountLoss      float64
+	MovingAvgLoss    float64
+	LearningRate     float64
+	SamplesPerSecond float64
+}
+
 // NewQuantumLSTM creates a new quantum LSTM model
 func NewQuantumLSTM(inputSize, hiddenSize, outputSize int) *QuantumLSTM {
 	model := &QuantumLSTM{
-		InputSize:  inputSize,
-		HiddenSize: hiddenSize,
-		OutputSize: outputSize,
-		Weights:    initializeWeights(inputSize, hiddenSize, outputSize),
+		InputSize:    inputSize,
+		HiddenSize:   hiddenSize,
+		OutputSize:   outputSize,
+		Weights:      initializeWeights(inputSize, hiddenSize, outputSize),
+		LearningRate: 0.01,  // Higher initial learning rate
+		LRDecayRate:  0.95,  // Decay by 5% each epoch
+		MinLR:        0.0001, // Minimum learning rate
 		State: &LSTMState{
 			H: make([]float64, hiddenSize),
 			C: make([]float64, hiddenSize),
@@ -115,6 +133,17 @@ func LoadModel(filename string) (*QuantumLSTM, error) {
 	model.State = &LSTMState{
 		H: make([]float64, model.HiddenSize),
 		C: make([]float64, model.HiddenSize),
+	}
+
+	// Set default learning rate parameters if not present
+	if model.LearningRate == 0 {
+		model.LearningRate = 0.01
+	}
+	if model.LRDecayRate == 0 {
+		model.LRDecayRate = 0.95
+	}
+	if model.MinLR == 0 {
+		model.MinLR = 0.0001
 	}
 
 	return &model, nil
@@ -201,11 +230,26 @@ func (m *QuantumLSTM) Train(matrices []matrix.TrainingMatrix) float64 {
 	totalLoss := 0.0
 
 	for _, mat := range matrices {
-		// Forward pass
-		prediction := m.Predict(mat)
+		// Reset state for each sequence
+		m.State.H = make([]float64, m.HiddenSize)
+		m.State.C = make([]float64, m.HiddenSize)
 
-		// Calculate loss (Mean Squared Error)
-		loss := math.Pow(prediction.Difficulty-denormalizeDifficulty(mat.Output[0]), 2)
+		// Forward pass
+		var output []float64
+		for _, input := range mat.Input {
+			output = m.Forward(input)
+		}
+
+		// Calculate loss (Mean Squared Error) on NORMALIZED values
+		// mat.Output is already normalized [0,1], output is raw network output
+		// We need to normalize network output to [0,1] range using sigmoid
+		normalizedOutput := sigmoid(output)
+
+		loss := 0.0
+		for i := 0; i < len(mat.Output) && i < len(normalizedOutput); i++ {
+			diff := mat.Output[i] - normalizedOutput[i]
+			loss += diff * diff
+		}
 		totalLoss += loss
 
 		// TODO: Implement backpropagation here for real training
