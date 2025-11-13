@@ -1,0 +1,378 @@
+#import <Foundation/Foundation.h>
+#import <Metal/Metal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <pthread.h>
+
+// ============================================================================
+// Data Structures
+// ============================================================================
+
+typedef struct {
+    uint32_t d0[4];  // Lowest 128 bits
+    uint32_t d1[4];  // Highest 128 bits
+} uint256_t;
+
+typedef struct {
+    uint256_t x;
+    uint256_t y;
+    uint32_t is_infinity;
+    uint32_t padding[3];  // Align to 16 bytes
+} ECPoint;
+
+typedef struct {
+    uint256_t x;
+    uint256_t distance;
+    uint32_t is_tame;
+    uint32_t kangaroo_id;
+    uint64_t timestamp;
+} DistinguishedPoint;
+
+// ============================================================================
+// Configuration
+// ============================================================================
+
+#define NUM_KANGAROOS 1024        // Parallel kangaroos on GPU
+#define JUMP_TABLE_SIZE 256       // Precomputed jump points
+#define DP_MASK 0x000FFFFF        // 20 bits = 1 in 1M points is distinguished
+#define MAX_DP_STORAGE 100000     // Maximum DPs to store
+
+// ============================================================================
+// Global State
+// ============================================================================
+
+typedef struct {
+    id<MTLDevice> device;
+    id<MTLCommandQueue> commandQueue;
+    id<MTLLibrary> library;
+    id<MTLComputePipelineState> initPipeline;
+    id<MTLComputePipelineState> jumpPipeline;
+    id<MTLComputePipelineState> checkDPPipeline;
+
+    id<MTLBuffer> positionsBuffer;
+    id<MTLBuffer> distancesBuffer;
+    id<MTLBuffer> jumpPointsBuffer;
+    id<MTLBuffer> jumpSizesBuffer;
+    id<MTLBuffer> dpFlagsBuffer;
+    id<MTLBuffer> startKeysBuffer;
+
+    DistinguishedPoint *dpStorage;
+    int dpCount;
+    pthread_mutex_t dpMutex;
+
+    uint64_t totalJumps;
+    time_t startTime;
+
+} MetalKangarooContext;
+
+// ============================================================================
+// Utility Functions
+// ============================================================================
+
+void uint256_from_hex(uint256_t *out, const char *hex) {
+    // Parse hex string (64 hex chars = 256 bits)
+    memset(out, 0, sizeof(uint256_t));
+
+    int len = (int)strlen(hex);
+    for (int i = 0; i < len && i < 64; i++) {
+        char c = hex[len - 1 - i];
+        uint32_t val = 0;
+        if (c >= '0' && c <= '9') val = c - '0';
+        else if (c >= 'a' && c <= 'f') val = c - 'a' + 10;
+        else if (c >= 'A' && c <= 'F') val = c - 'A' + 10;
+
+        int limb_idx = i / 8;
+        int bit_pos = (i % 8) * 4;
+
+        if (limb_idx < 4) {
+            out->d0[limb_idx] |= (val << bit_pos);
+        } else {
+            out->d1[limb_idx - 4] |= (val << bit_pos);
+        }
+    }
+}
+
+void uint256_to_hex(const uint256_t *in, char *out) {
+    sprintf(out, "%08x%08x%08x%08x%08x%08x%08x%08x",
+            in->d1[3], in->d1[2], in->d1[1], in->d1[0],
+            in->d0[3], in->d0[2], in->d0[1], in->d0[0]);
+}
+
+void uint256_add_int(uint256_t *out, const uint256_t *a, uint64_t b) {
+    uint64_t carry = b;
+    for (int i = 0; i < 4; i++) {
+        uint64_t sum = (uint64_t)a->d0[i] + carry;
+        out->d0[i] = (uint32_t)sum;
+        carry = sum >> 32;
+    }
+    for (int i = 0; i < 4; i++) {
+        uint64_t sum = (uint64_t)a->d1[i] + carry;
+        out->d1[i] = (uint32_t)sum;
+        carry = sum >> 32;
+    }
+}
+
+// Simple pseudo-random number generator
+uint64_t rand64() {
+    return ((uint64_t)rand() << 32) | rand();
+}
+
+// ============================================================================
+// Metal Setup
+// ============================================================================
+
+MetalKangarooContext* metal_kangaroo_init(const char *shaderPath) {
+    NSError *error = nil;
+
+    MetalKangarooContext *ctx = malloc(sizeof(MetalKangarooContext));
+    memset(ctx, 0, sizeof(MetalKangarooContext));
+
+    // Initialize mutex
+    pthread_mutex_init(&ctx->dpMutex, NULL);
+
+    // Get Metal device
+    ctx->device = MTLCreateSystemDefaultDevice();
+    if (!ctx->device) {
+        fprintf(stderr, "Metal is not supported on this device\n");
+        return NULL;
+    }
+
+    printf("🚀 Metal Device: %s\n", [[ctx->device name] UTF8String]);
+    printf("🚀 Max threads per threadgroup: %lu\n", [ctx->device maxThreadsPerThreadgroup].width);
+
+    // Create command queue
+    ctx->commandQueue = [ctx->device newCommandQueue];
+
+    // Load shader library
+    NSString *path = [NSString stringWithUTF8String:shaderPath];
+    ctx->library = [ctx->device newLibraryWithFile:path error:&error];
+    if (!ctx->library) {
+        fprintf(stderr, "Failed to load shader library: %s\n", [[error localizedDescription] UTF8String]);
+        return NULL;
+    }
+
+    // Create compute pipelines
+    id<MTLFunction> initFunc = [ctx->library newFunctionWithName:@"init_kangaroos"];
+    id<MTLFunction> jumpFunc = [ctx->library newFunctionWithName:@"kangaroo_jump"];
+    id<MTLFunction> checkDPFunc = [ctx->library newFunctionWithName:@"check_distinguished"];
+
+    ctx->initPipeline = [ctx->device newComputePipelineStateWithFunction:initFunc error:&error];
+    ctx->jumpPipeline = [ctx->device newComputePipelineStateWithFunction:jumpFunc error:&error];
+    ctx->checkDPPipeline = [ctx->device newComputePipelineStateWithFunction:checkDPFunc error:&error];
+
+    if (!ctx->initPipeline || !ctx->jumpPipeline || !ctx->checkDPPipeline) {
+        fprintf(stderr, "Failed to create compute pipelines\n");
+        return NULL;
+    }
+
+    // Allocate buffers
+    ctx->positionsBuffer = [ctx->device newBufferWithLength:NUM_KANGAROOS * sizeof(ECPoint)
+                                                    options:MTLResourceStorageModeShared];
+    ctx->distancesBuffer = [ctx->device newBufferWithLength:NUM_KANGAROOS * sizeof(uint256_t)
+                                                    options:MTLResourceStorageModeShared];
+    ctx->jumpPointsBuffer = [ctx->device newBufferWithLength:JUMP_TABLE_SIZE * sizeof(ECPoint)
+                                                     options:MTLResourceStorageModeShared];
+    ctx->jumpSizesBuffer = [ctx->device newBufferWithLength:JUMP_TABLE_SIZE * sizeof(uint256_t)
+                                                    options:MTLResourceStorageModeShared];
+    ctx->dpFlagsBuffer = [ctx->device newBufferWithLength:NUM_KANGAROOS * sizeof(uint32_t)
+                                                  options:MTLResourceStorageModeShared];
+    ctx->startKeysBuffer = [ctx->device newBufferWithLength:NUM_KANGAROOS * sizeof(uint256_t)
+                                                    options:MTLResourceStorageModeShared];
+
+    // Allocate DP storage
+    ctx->dpStorage = malloc(MAX_DP_STORAGE * sizeof(DistinguishedPoint));
+    ctx->dpCount = 0;
+
+    ctx->startTime = time(NULL);
+
+    printf("✅ Metal Kangaroo initialized with %d parallel workers\n", NUM_KANGAROOS);
+
+    return ctx;
+}
+
+// ============================================================================
+// Precompute Jump Table
+// ============================================================================
+
+void precompute_jump_table(MetalKangarooContext *ctx) {
+    printf("⚙️  Precomputing jump table...\n");
+
+    // This is simplified - in production would use actual EC operations
+    // For now, just create placeholder data
+
+    ECPoint *jumpPoints = (ECPoint*)[ctx->jumpPointsBuffer contents];
+    uint256_t *jumpSizes = (uint256_t*)[ctx->jumpSizesBuffer contents];
+
+    for (int i = 0; i < JUMP_TABLE_SIZE; i++) {
+        // Jump sizes: 2^(i % 20) for some variation
+        uint64_t jumpVal = 1ULL << (i % 20);
+        memset(&jumpSizes[i], 0, sizeof(uint256_t));
+        jumpSizes[i].d0[0] = (uint32_t)jumpVal;
+        jumpSizes[i].d0[1] = (uint32_t)(jumpVal >> 32);
+
+        // Jump points would be jump_size * G
+        // For now, set to placeholder values
+        memset(&jumpPoints[i], 0, sizeof(ECPoint));
+        jumpPoints[i].is_infinity = 1;  // Will need proper implementation
+    }
+
+    printf("✅ Jump table ready\n");
+}
+
+// ============================================================================
+// Kangaroo Algorithm
+// ============================================================================
+
+void run_kangaroo_iteration(MetalKangarooContext *ctx) {
+    id<MTLCommandBuffer> commandBuffer = [ctx->commandQueue commandBuffer];
+    id<MTLComputeCommandEncoder> encoder = [commandBuffer computeCommandEncoder];
+
+    // Perform jumps
+    [encoder setComputePipelineState:ctx->jumpPipeline];
+    [encoder setBuffer:ctx->positionsBuffer offset:0 atIndex:0];
+    [encoder setBuffer:ctx->distancesBuffer offset:0 atIndex:1];
+    [encoder setBuffer:ctx->jumpPointsBuffer offset:0 atIndex:2];
+    [encoder setBuffer:ctx->jumpSizesBuffer offset:0 atIndex:3];
+    uint32_t tableSize = JUMP_TABLE_SIZE;
+    [encoder setBytes:&tableSize length:sizeof(uint32_t) atIndex:4];
+
+    MTLSize threadgroupSize = MTLSizeMake(256, 1, 1);
+    MTLSize threadgroups = MTLSizeMake((NUM_KANGAROOS + 255) / 256, 1, 1);
+    [encoder dispatchThreadgroups:threadgroups threadsPerThreadgroup:threadgroupSize];
+
+    // Check for distinguished points
+    [encoder setComputePipelineState:ctx->checkDPPipeline];
+    [encoder setBuffer:ctx->positionsBuffer offset:0 atIndex:0];
+    [encoder setBuffer:ctx->dpFlagsBuffer offset:0 atIndex:1];
+    uint32_t dpMask = DP_MASK;
+    [encoder setBytes:&dpMask length:sizeof(uint32_t) atIndex:2];
+    [encoder dispatchThreadgroups:threadgroups threadsPerThreadgroup:threadgroupSize];
+
+    [encoder endEncoding];
+    [commandBuffer commit];
+    [commandBuffer waitUntilCompleted];
+
+    ctx->totalJumps += NUM_KANGAROOS;
+
+    // Check for DPs on CPU
+    uint32_t *dpFlags = (uint32_t*)[ctx->dpFlagsBuffer contents];
+    ECPoint *positions = (ECPoint*)[ctx->positionsBuffer contents];
+    uint256_t *distances = (uint256_t*)[ctx->distancesBuffer contents];
+
+    for (int i = 0; i < NUM_KANGAROOS; i++) {
+        if (dpFlags[i] == 1 && ctx->dpCount < MAX_DP_STORAGE) {
+            pthread_mutex_lock(&ctx->dpMutex);
+
+            DistinguishedPoint dp;
+            dp.x = positions[i].x;
+            dp.distance = distances[i];
+            dp.is_tame = (i < NUM_KANGAROOS / 2) ? 1 : 0;  // Half tame, half wild
+            dp.kangaroo_id = i;
+            dp.timestamp = time(NULL);
+
+            ctx->dpStorage[ctx->dpCount++] = dp;
+
+            // TODO: Check for collisions between tame and wild
+
+            pthread_mutex_unlock(&ctx->dpMutex);
+        }
+    }
+}
+
+// ============================================================================
+// Main Solve Function
+// ============================================================================
+
+void solve_puzzle(MetalKangarooContext *ctx,
+                  const char *targetPubKeyX,
+                  const char *targetPubKeyY,
+                  const char *rangeStartHex,
+                  const char *rangeEndHex)
+{
+    printf("\n🦘 METAL POLLARD'S KANGAROO\n");
+    printf("═══════════════════════════════════════════════════════\n");
+    printf("🎯 Target Public Key X: %s\n", targetPubKeyX);
+    printf("📊 GPU Workers: %d\n", NUM_KANGAROOS);
+    printf("🦘 Distinguished Point Mask: 0x%08X\n", DP_MASK);
+    printf("═══════════════════════════════════════════════════════\n\n");
+
+    // Initialize starting positions
+    uint256_t *startKeys = (uint256_t*)[ctx->startKeysBuffer contents];
+    uint256_t rangeStart, rangeEnd;
+    uint256_from_hex(&rangeStart, rangeStartHex);
+    uint256_from_hex(&rangeEnd, rangeEndHex);
+
+    // Half tame kangaroos (distributed across range)
+    for (int i = 0; i < NUM_KANGAROOS / 2; i++) {
+        uint256_add_int(&startKeys[i], &rangeStart, rand64() % 1000000);
+    }
+
+    // Half wild kangaroos (starting from target)
+    // In production, would start from actual target public key
+    for (int i = NUM_KANGAROOS / 2; i < NUM_KANGAROOS; i++) {
+        memcpy(&startKeys[i], &rangeStart, sizeof(uint256_t));
+    }
+
+    // Initialize kangaroo positions on GPU
+    id<MTLCommandBuffer> initBuffer = [ctx->commandQueue commandBuffer];
+    id<MTLComputeCommandEncoder> initEncoder = [initBuffer computeCommandEncoder];
+
+    [initEncoder setComputePipelineState:ctx->initPipeline];
+    [initEncoder setBuffer:ctx->startKeysBuffer offset:0 atIndex:0];
+    [initEncoder setBuffer:ctx->positionsBuffer offset:0 atIndex:1];
+
+    MTLSize threadgroupSize = MTLSizeMake(256, 1, 1);
+    MTLSize threadgroups = MTLSizeMake((NUM_KANGAROOS + 255) / 256, 1, 1);
+    [initEncoder dispatchThreadgroups:threadgroups threadsPerThreadgroup:threadgroupSize];
+    [initEncoder endEncoding];
+    [initBuffer commit];
+    [initBuffer waitUntilCompleted];
+
+    printf("🚀 Starting GPU kangaroo hunt...\n\n");
+
+    // Main loop
+    while (1) {
+        run_kangaroo_iteration(ctx);
+
+        // Progress report every 1M jumps
+        if (ctx->totalJumps % 1000000 == 0) {
+            time_t elapsed = time(NULL) - ctx->startTime;
+            double rate = (double)ctx->totalJumps / elapsed;
+
+            printf("🦘 Jumps: %llu | DPs: %d | %.0f jumps/sec | %lds elapsed\n",
+                   ctx->totalJumps, ctx->dpCount, rate, elapsed);
+        }
+    }
+}
+
+// ============================================================================
+// Main Entry Point
+// ============================================================================
+
+int main(int argc, char **argv) {
+    srand((unsigned int)time(NULL));
+
+    printf("🦘 Metal Pollard's Kangaroo - Bitcoin Puzzle Solver\n");
+    printf("═══════════════════════════════════════════════════════\n\n");
+
+    // Initialize Metal
+    MetalKangarooContext *ctx = metal_kangaroo_init("secp256k1_complete.metallib");
+    if (!ctx) {
+        fprintf(stderr, "Failed to initialize Metal\n");
+        return 1;
+    }
+
+    // Precompute jump table
+    precompute_jump_table(ctx);
+
+    // Example: Puzzle 40
+    solve_puzzle(ctx,
+                 "a2efa402fd5268400c77c20e574ba86409ededee7c4020e4b9f0edbee53de0d4",
+                 "e0184e09b9e95ffe85b8dfece7b32d75b52b0b3c88cc4b02f61df3b9fd3a2b08",
+                 "8000000000",  // 2^39
+                 "10000000000"); // 2^40
+
+    return 0;
+}
