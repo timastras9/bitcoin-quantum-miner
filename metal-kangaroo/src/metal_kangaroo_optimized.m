@@ -347,6 +347,9 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
 
             ctx->dpStorage[ctx->dpCount++] = newDP;
 
+            // CRITICAL: Clear the flag so we don't collect this DP again!
+            dpFlags[i] = 0;
+
             pthread_mutex_unlock(&ctx->dpMutex);
         }
     }
@@ -418,8 +421,8 @@ void solve_puzzle(MetalKangarooContext *ctx,
             if (elapsed == 0) elapsed = 1;
             double rate = (double)ctx->totalJumps / elapsed;
 
-            printf("🦘 Jumps: %llu | DPs: %d | %.0f jumps/sec | %lds elapsed\n",
-                   ctx->totalJumps, ctx->dpCount, rate, elapsed);
+            printf("🦘 Jumps: %llu | DPs: %d | %.0f jumps/sec | %lds elapsed [DEBUG: dpCount=%d, MAX=%d]\n",
+                   ctx->totalJumps, ctx->dpCount, rate, elapsed, ctx->dpCount, MAX_DP_STORAGE);
             fflush(stdout);  // Force output immediately
         }
     }
