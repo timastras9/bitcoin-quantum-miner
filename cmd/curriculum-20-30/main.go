@@ -76,15 +76,13 @@ func jumpIndex(x *big.Int) int {
 	return int(bytes[len(bytes)-1])
 }
 
-func isDistinguished(x *big.Int, dpBits int) bool {
-	dpMask := new(big.Int).Lsh(big.NewInt(1), uint(dpBits))
-	dpMask.Sub(dpMask, big.NewInt(1))
+func isDistinguished(x *big.Int, dpMask *big.Int) bool {
 	tmp := new(big.Int).And(x, dpMask)
 	return tmp.Sign() == 0
 }
 
 // Tame kangaroo - searches from known starting points
-func tameKangaroo(startK, rangeEnd *big.Int, dpBits int, dpMap *sync.Map, totalJumps *uint64, resultChan chan *big.Int, stopFlag *atomic.Bool, wg *sync.WaitGroup) {
+func tameKangaroo(startK, rangeEnd *big.Int, dpMask *big.Int, dpMap *sync.Map, totalJumps *uint64, resultChan chan *big.Int, stopFlag *atomic.Bool, wg *sync.WaitGroup) {
 	defer wg.Done()
 
 	k := new(big.Int).Set(startK)
@@ -114,7 +112,7 @@ func tameKangaroo(startK, rangeEnd *big.Int, dpBits int, dpMap *sync.Map, totalJ
 		atomic.AddUint64(totalJumps, 1)
 
 		// Check for distinguished point
-		if isDistinguished(px, dpBits) {
+		if isDistinguished(px, dpMask) {
 			key := string(px.Bytes())
 
 			if existingRaw, found := dpMap.Load(key); found {
@@ -142,7 +140,7 @@ func tameKangaroo(startK, rangeEnd *big.Int, dpBits int, dpMap *sync.Map, totalJ
 }
 
 // Wild kangaroo - searches from target public key
-func wildKangaroo(targetX, targetY *big.Int, dpBits int, dpMap *sync.Map, totalJumps *uint64, resultChan chan *big.Int, stopFlag *atomic.Bool, wg *sync.WaitGroup) {
+func wildKangaroo(targetX, targetY *big.Int, dpMask *big.Int, dpMap *sync.Map, totalJumps *uint64, resultChan chan *big.Int, stopFlag *atomic.Bool, wg *sync.WaitGroup) {
 	defer wg.Done()
 
 	px := new(big.Int).Set(targetX)
@@ -164,7 +162,7 @@ func wildKangaroo(targetX, targetY *big.Int, dpBits int, dpMap *sync.Map, totalJ
 		atomic.AddUint64(totalJumps, 1)
 
 		// Check for distinguished point
-		if isDistinguished(px, dpBits) {
+		if isDistinguished(px, dpMask) {
 			key := string(px.Bytes())
 
 			if existingRaw, found := dpMap.Load(key); found {
@@ -200,6 +198,10 @@ func solvePuzzleWithKangaroo(puzzleNum int, dpBits int) (uint64, int, time.Durat
 	rangeEnd := new(big.Int).Lsh(big.NewInt(1), uint(bits))
 	rangeSize := new(big.Int).Sub(rangeEnd, rangeStart)
 
+	// Pre-compute DP mask once (CRITICAL for performance!)
+	dpMask := new(big.Int).Lsh(big.NewInt(1), uint(dpBits))
+	dpMask.Sub(dpMask, big.NewInt(1))
+
 	startTime := time.Now()
 	resultChan := make(chan *big.Int, 1)
 	var stopFlag atomic.Bool
@@ -215,12 +217,12 @@ func solvePuzzleWithKangaroo(puzzleNum int, dpBits int) (uint64, int, time.Durat
 		wg.Add(1)
 		startK := new(big.Int).Mul(step, big.NewInt(int64(i)))
 		startK.Add(startK, rangeStart)
-		go tameKangaroo(startK, rangeEnd, dpBits, dpMap, &totalJumps, resultChan, &stopFlag, &wg)
+		go tameKangaroo(startK, rangeEnd, dpMask, dpMap, &totalJumps, resultChan, &stopFlag, &wg)
 	}
 
 	// Launch wild kangaroo
 	wg.Add(1)
-	go wildKangaroo(pubX, pubY, dpBits, dpMap, &totalJumps, resultChan, &stopFlag, &wg)
+	go wildKangaroo(pubX, pubY, dpMask, dpMap, &totalJumps, resultChan, &stopFlag, &wg)
 
 	// Wait for result with timeout (5 minutes per puzzle)
 	timeout := time.After(5 * time.Minute)
