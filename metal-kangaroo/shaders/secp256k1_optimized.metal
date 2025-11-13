@@ -251,7 +251,8 @@ struct JacobianPoint {
 struct AffinePoint {
     uint256 x;
     uint256 y;
-    bool is_infinity;
+    uint is_infinity;    // uint32_t to match C++ side
+    uint padding[3];     // Padding to match C++ struct alignment
 };
 
 // Convert affine to Jacobian
