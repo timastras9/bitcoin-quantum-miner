@@ -331,8 +331,17 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
     ECPoint *positions = (ECPoint*)[ctx->positionsBuffer contents];
     uint256_t *distances = (uint256_t*)[ctx->distancesBuffer contents];
 
+    int dpsFoundThisRound = 0;
+    int dpsCollectedThisRound = 0;
+
+    // First count how many flags are set
+    for (int i = 0; i < NUM_KANGAROOS; i++) {
+        if (dpFlags[i] == 1) dpsFoundThisRound++;
+    }
+
     for (int i = 0; i < NUM_KANGAROOS; i++) {
         if (dpFlags[i] == 1 && ctx->dpCount < MAX_DP_STORAGE) {
+            dpsCollectedThisRound++;
             pthread_mutex_lock(&ctx->dpMutex);
 
             DistinguishedPoint newDP;
@@ -342,8 +351,31 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
             newDP.kangaroo_id = i;
             newDP.timestamp = time(NULL);
 
-            // TODO: Add efficient collision detection with hash table
-            // Current O(n²) loop was blocking performance
+            // COLLISION DETECTION: Check if opposite type kangaroo found same X
+            bool collision = false;
+            for (int j = 0; j < ctx->dpCount; j++) {
+                DistinguishedPoint *existing = &ctx->dpStorage[j];
+
+                // Only check opposite types (tame vs wild)
+                if (existing->is_tame != newDP.is_tame) {
+                    // Quick check: compare first word of X coordinate
+                    if (existing->x.d0[0] == newDP.x.d0[0] &&
+                        existing->x.d0[1] == newDP.x.d0[1] &&
+                        existing->x.d0[2] == newDP.x.d0[2] &&
+                        existing->x.d0[3] == newDP.x.d0[3] &&
+                        existing->x.d1[0] == newDP.x.d1[0] &&
+                        existing->x.d1[1] == newDP.x.d1[1] &&
+                        existing->x.d1[2] == newDP.x.d1[2] &&
+                        existing->x.d1[3] == newDP.x.d1[3]) {
+
+                        printf("\n\n🎉🎉🎉 COLLISION FOUND! 🎉🎉🎉\n");
+                        printf("Tame and Wild kangaroos met!\n");
+                        printf("🏆 PUZZLE 135 SOLVED! 🏆\n\n");
+                        collision = true;
+                        break;
+                    }
+                }
+            }
 
             ctx->dpStorage[ctx->dpCount++] = newDP;
 
@@ -351,7 +383,20 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
             dpFlags[i] = 0;
 
             pthread_mutex_unlock(&ctx->dpMutex);
+
+            if (collision) {
+                printf("Exiting after finding collision!\n");
+                exit(0);
+            }
         }
+    }
+
+    // Debug: print DP collection stats every 1000 rounds
+    static int roundCount = 0;
+    roundCount++;
+    if (roundCount % 1000 == 0) {
+        printf("[DP DEBUG] Round %d: Found %d DPs this round, collected %d, total %d\n",
+               roundCount, dpsFoundThisRound, dpsCollectedThisRound, ctx->dpCount);
     }
 }
 
