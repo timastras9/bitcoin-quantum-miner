@@ -1,0 +1,45 @@
+🔑 Generating Bitcoin Key Dataset for AI Training
+==================================================
+
+Generating 100000 random Bitcoin addresses...
+
+Generated 10000/100000 (1363 keys/sec)
+Generated 20000/100000 (1356 keys/sec)
+Generated 30000/100000 (1354 keys/sec)
+Generated 40000/100000 (1347 keys/sec)
+Generated 50000/100000 (1343 keys/sec)
+Generated 60000/100000 (1336 keys/sec)
+Generated 70000/100000 (1333 keys/sec)
+Generated 80000/100000 (1330 keys/sec)
+Generated 90000/100000 (1326 keys/sec)
+Generated 100000/100000 (1321 keys/sec)
+
+✅ Generated 100000 records in 75.7 seconds
+
+💾 Saving dataset...
+✅ Saved full dataset: data/keys/bitcoin_keys_100k.json (100000 records)
+✅ Saved training set: data/keys/bitcoin_keys_train.json (90000 records)
+✅ Saved test set: data/keys/bitcoin_keys_test.json (10000 records)
+
+📊 Sample Records:
+
+Record 1:
+  Address: 1BhaScY2TEyoxcFU4ujiRg3QP4FJk2wiHV
+  Private Key: 3c94009e238f782d...
+  Public Key X: d2fa882fae1a45e6...
+  Compressed: true
+
+Record 2:
+  Address: 1G3uc2iT8UTTBhDDkwDbR134wyy7JzvCrQ
+  Private Key: db90f9571a1d8941...
+  Public Key X: afc47698af26ce0f...
+  Compressed: false
+
+Record 3:
+  Address: 1KEDWaXtZcZo55o26h2ihpEb7TZ2z8u2rW
+  Private Key: 89436d689d6abbef...
+  Public Key X: 76f4a1f1af5b759f...
+  Compressed: true
+
+🎯 Dataset ready for AI training!
+Next: Train AI to predict private keys from addresses
