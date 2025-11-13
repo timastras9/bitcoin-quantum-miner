@@ -34,7 +34,7 @@ typedef struct {
 // Configuration - OPTIMIZED
 // ============================================================================
 
-#define NUM_KANGAROOS 65536       // MAXIMUM: 64K parallel kangaroos (GPU maxed!)
+#define NUM_KANGAROOS 32768       // OPTIMAL: 32K kangaroos (balanced for stability + speed)
 #define JUMP_TABLE_SIZE 256       // Precomputed jump points
 #define DP_MASK 0x0000000F        // 28 bits = 1 in 256M points (much rarer DPs)
 #define MAX_DP_STORAGE 50000000   // 50 million - essentially unlimited
@@ -398,7 +398,8 @@ void solve_puzzle(MetalKangarooContext *ctx,
     printf("📊 GPU Workers: %d\n", NUM_KANGAROOS);
     printf("🦘 Distinguished Point Mask: 0x%08X\n", DP_MASK);
     printf("⚡ Using Jacobian coordinates for fast EC ops\n");
-    printf("═══════════════════════════════════════════════════════\n\n");
+    printf("═══════════════════════════════════════════════════════\n");
+    printf("⏳ Initializing GPU buffers...\n");
     fflush(stdout);  // Show startup immediately
 
     // Initialize starting positions
@@ -431,6 +432,9 @@ void solve_puzzle(MetalKangarooContext *ctx,
     [initEncoder endEncoding];
     [initBuffer commit];
     [initBuffer waitUntilCompleted];
+
+    printf("✅ GPU initialized! Starting search...\n");
+    fflush(stdout);
 
     printf("🚀 Starting OPTIMIZED GPU kangaroo hunt...\n\n");
 
