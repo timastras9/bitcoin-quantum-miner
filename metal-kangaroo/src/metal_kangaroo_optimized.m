@@ -37,7 +37,7 @@ typedef struct {
 #define NUM_KANGAROOS 16384       // PROVEN STABLE: 16K kangaroos @ 100M jumps/sec
 #define JUMP_TABLE_SIZE 256       // Precomputed jump points
 #define DP_MASK 0x00FFFFFF        // 24 bits = 1 in ~16.7M points (high DP rate)
-#define MAX_DP_STORAGE 100000000  // 100M - no practical limit
+#define MAX_DP_STORAGE 10000000   // 10M DPs (~1.4GB RAM)
 
 // ============================================================================
 // Global State
@@ -332,7 +332,7 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
     uint256_t *distances = (uint256_t*)[ctx->distancesBuffer contents];
 
     for (int i = 0; i < NUM_KANGAROOS; i++) {
-        if (dpFlags[i] == 1) {
+        if (dpFlags[i] == 1 && ctx->dpCount < MAX_DP_STORAGE) {
             pthread_mutex_lock(&ctx->dpMutex);
 
             DistinguishedPoint newDP;
