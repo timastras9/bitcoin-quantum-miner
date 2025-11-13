@@ -351,32 +351,8 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
             newDP.kangaroo_id = i;
             newDP.timestamp = time(NULL);
 
-            // COLLISION DETECTION: Check recent DPs only (last 100K to avoid slowdown)
+            // TODO: Re-enable collision detection after fixing DP flooding
             bool collision = false;
-            int startIdx = (ctx->dpCount > 100000) ? (ctx->dpCount - 100000) : 0;
-            for (int j = startIdx; j < ctx->dpCount; j++) {
-                DistinguishedPoint *existing = &ctx->dpStorage[j];
-
-                // Only check opposite types (tame vs wild)
-                if (existing->is_tame != newDP.is_tame) {
-                    // Quick check: compare first word of X coordinate
-                    if (existing->x.d0[0] == newDP.x.d0[0] &&
-                        existing->x.d0[1] == newDP.x.d0[1] &&
-                        existing->x.d0[2] == newDP.x.d0[2] &&
-                        existing->x.d0[3] == newDP.x.d0[3] &&
-                        existing->x.d1[0] == newDP.x.d1[0] &&
-                        existing->x.d1[1] == newDP.x.d1[1] &&
-                        existing->x.d1[2] == newDP.x.d1[2] &&
-                        existing->x.d1[3] == newDP.x.d1[3]) {
-
-                        printf("\n\n🎉🎉🎉 COLLISION FOUND! 🎉🎉🎉\n");
-                        printf("Tame and Wild kangaroos met!\n");
-                        printf("🏆 PUZZLE 135 SOLVED! 🏆\n\n");
-                        collision = true;
-                        break;
-                    }
-                }
-            }
 
             ctx->dpStorage[ctx->dpCount++] = newDP;
 
