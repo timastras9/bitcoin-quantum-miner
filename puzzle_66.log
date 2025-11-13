@@ -1,0 +1,26 @@
+
+🎯 PUZZLE 66 SOLVER
+==================================================
+Target: 13zb1hQbWVsc2S7ZTZnP2G4undNNpdh5so
+Prize: 6.6 BTC (~$297,000)
+
+Range: 2^65 to 2^66
+CPU Cores: 12
+Strategy: Exhaustive with address checking
+
+Starting 12 workers...
+
+[Puzzle #66] Keys: 231138220 | 23103783 keys/sec | 10s
+[Puzzle #66] Keys: 462647966 | 23124351 keys/sec | 20s
+[Puzzle #66] Keys: 694075666 | 23131312 keys/sec | 30s
+[Puzzle #66] Keys: 924648336 | 23111218 keys/sec | 40s
+[Puzzle #66] Keys: 1156288828 | 23123551 keys/sec | 50s
+[Puzzle #66] Keys: 1388350000 | 23135158 keys/sec | 1m0s
+[Puzzle #66] Keys: 1618796257 | 23125317 keys/sec | 1m10s
+[Puzzle #66] Keys: 1847681965 | 23095712 keys/sec | 1m20s
+[Puzzle #66] Keys: 2080968093 | 23120142 keys/sec | 1m30s
+[Puzzle #66] Keys: 2313194894 | 23128807 keys/sec | 1m40s
+[Puzzle #66] Keys: 2547065411 | 23154599 keys/sec | 1m50s
+[Puzzle #66] Keys: 2779402694 | 23161529 keys/sec | 2m0s
+[Puzzle #66] Keys: 3005886686 | 23121400 keys/sec | 2m10s
+[Puzzle #66] Keys: 3237794006 | 23124015 keys/sec | 2m20s

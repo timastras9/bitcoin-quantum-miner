@@ -1,0 +1,231 @@
+🦘 BITCOIN PRIZE HUNTER - Pollard's Kangaroo
+═══════════════════════════════════════════════════════
+🖥️  CPU Cores: 12
+🎯 Target Puzzles: 74, 76, 77, 78, 79
+💰 Total Potential: ~38.4 BTC
+📝 Results: PRIZES_FOUND.txt
+📊 Progress logs: puzzle_XX_progress.log
+⚠️  WARNING: These puzzles are EXTREMELY difficult
+⏱️  May take days/weeks/months per puzzle
+═══════════════════════════════════════════════════════
+
+🔍 EXHAUSTIVE SEARCH (No public key available)
+═══════════════════════════════════════════════════════
+🎯 Puzzle #74
+📍 Target: 1NLbHuJebVwUZ1XqDjsAyfTRUPwDQbemfv
+🔍 Range: 2^73 to 2^74
+📊 Range size: 9444732965739290427392
+⚡ Expected ops: ~97184015999 (√n strategy)
+═══════════════════════════════════════════════════════
+
+🚀 Launching 12 parallel search threads...
+
+[Puzzle #74] Keys: 315532 | DPs: 1 | 10518 keys/sec | 30s
+[Puzzle #74] Keys: 633762 | DPs: 2 | 10563 keys/sec | 1m0s
+[Puzzle #74] Keys: 949761 | DPs: 2 | 10553 keys/sec | 1m30s
+[Puzzle #74] Keys: 1268631 | DPs: 3 | 10572 keys/sec | 2m0s
+[Puzzle #74] Keys: 1577676 | DPs: 6 | 10518 keys/sec | 2m30s
+[Puzzle #74] Keys: 1894122 | DPs: 8 | 10523 keys/sec | 3m0s
+[Puzzle #74] Keys: 2211271 | DPs: 8 | 10530 keys/sec | 3m30s
+[Puzzle #74] Keys: 2526278 | DPs: 8 | 10526 keys/sec | 4m0s
+[Puzzle #74] Keys: 2838699 | DPs: 10 | 10514 keys/sec | 4m30s
+[Puzzle #74] Keys: 3151895 | DPs: 14 | 10506 keys/sec | 5m0s
+[Puzzle #74] Keys: 3467630 | DPs: 15 | 10508 keys/sec | 5m30s
+[Puzzle #74] Keys: 3777714 | DPs: 16 | 10494 keys/sec | 6m0s
+[Puzzle #74] Keys: 4084714 | DPs: 17 | 10474 keys/sec | 6m30s
+[Puzzle #74] Keys: 4396221 | DPs: 19 | 10467 keys/sec | 7m0s
+[Puzzle #74] Keys: 4711296 | DPs: 21 | 10470 keys/sec | 7m30s
+[Puzzle #74] Keys: 5024432 | DPs: 21 | 10468 keys/sec | 8m0s
+[Puzzle #74] Keys: 5337906 | DPs: 24 | 10466 keys/sec | 8m30s
+[Puzzle #74] Keys: 5650938 | DPs: 24 | 10465 keys/sec | 9m0s
+[Puzzle #74] Keys: 5963272 | DPs: 25 | 10462 keys/sec | 9m30s
+[Puzzle #74] Keys: 6268771 | DPs: 26 | 10448 keys/sec | 10m0s
+[Puzzle #74] Keys: 6584870 | DPs: 28 | 10452 keys/sec | 10m30s
+[Puzzle #74] Keys: 6895757 | DPs: 28 | 10448 keys/sec | 11m0s
+[Puzzle #74] Keys: 7207092 | DPs: 29 | 10445 keys/sec | 11m30s
+[Puzzle #74] Keys: 7518865 | DPs: 30 | 10443 keys/sec | 12m0s
+[Puzzle #74] Keys: 7827626 | DPs: 30 | 10437 keys/sec | 12m30s
+[Puzzle #74] Keys: 8142914 | DPs: 31 | 10440 keys/sec | 13m0s
+[Puzzle #74] Keys: 8454401 | DPs: 32 | 10438 keys/sec | 13m30s
+[Puzzle #74] Keys: 8770144 | DPs: 32 | 10441 keys/sec | 14m0s
+[Puzzle #74] Keys: 9086255 | DPs: 36 | 10444 keys/sec | 14m30s
+[Puzzle #74] Keys: 9331488 | DPs: 37 | 10368 keys/sec | 15m0s
+[Puzzle #74] Keys: 9569059 | DPs: 38 | 10289 keys/sec | 15m30s
+[Puzzle #74] Keys: 9805934 | DPs: 38 | 10215 keys/sec | 16m0s
+[Puzzle #74] Keys: 10043818 | DPs: 39 | 10145 keys/sec | 16m30s
+[Puzzle #74] Keys: 10278879 | DPs: 40 | 10077 keys/sec | 17m0s
+[Puzzle #74] Keys: 10518571 | DPs: 40 | 10018 keys/sec | 17m30s
+[Puzzle #74] Keys: 10757689 | DPs: 42 | 9961 keys/sec | 18m0s
+[Puzzle #74] Keys: 10997058 | DPs: 42 | 9907 keys/sec | 18m30s
+[Puzzle #74] Keys: 11235257 | DPs: 43 | 9855 keys/sec | 19m0s
+[Puzzle #74] Keys: 11475234 | DPs: 43 | 9808 keys/sec | 19m30s
+[Puzzle #74] Keys: 11713159 | DPs: 46 | 9761 keys/sec | 20m0s
+[Puzzle #74] Keys: 11950751 | DPs: 47 | 9716 keys/sec | 20m30s
+[Puzzle #74] Keys: 12187846 | DPs: 47 | 9673 keys/sec | 21m0s
+[Puzzle #74] Keys: 12430705 | DPs: 49 | 9636 keys/sec | 21m30s
+[Puzzle #74] Keys: 12668716 | DPs: 50 | 9598 keys/sec | 22m0s
+[Puzzle #74] Keys: 12904501 | DPs: 50 | 9559 keys/sec | 22m30s
+[Puzzle #74] Keys: 13141159 | DPs: 50 | 9523 keys/sec | 23m0s
+[Puzzle #74] Keys: 13384711 | DPs: 51 | 9493 keys/sec | 23m30s
+[Puzzle #74] Keys: 13625639 | DPs: 52 | 9462 keys/sec | 24m0s
+[Puzzle #74] Keys: 13866819 | DPs: 53 | 9433 keys/sec | 24m30s
+[Puzzle #74] Keys: 14108331 | DPs: 55 | 9406 keys/sec | 25m0s
+[Puzzle #74] Keys: 14349721 | DPs: 55 | 9379 keys/sec | 25m30s
+[Puzzle #74] Keys: 14586230 | DPs: 56 | 9350 keys/sec | 26m0s
+[Puzzle #74] Keys: 14824405 | DPs: 56 | 9324 keys/sec | 26m30s
+[Puzzle #74] Keys: 15060952 | DPs: 56 | 9297 keys/sec | 27m0s
+[Puzzle #74] Keys: 15299147 | DPs: 58 | 9272 keys/sec | 27m30s
+[Puzzle #74] Keys: 15540390 | DPs: 59 | 9250 keys/sec | 28m0s
+[Puzzle #74] Keys: 15786264 | DPs: 59 | 9232 keys/sec | 28m30s
+[Puzzle #74] Keys: 16031854 | DPs: 59 | 9214 keys/sec | 29m0s
+[Puzzle #74] Keys: 16273603 | DPs: 60 | 9194 keys/sec | 29m30s
+[Puzzle #74] Keys: 16512747 | DPs: 62 | 9174 keys/sec | 30m0s
+[Puzzle #74] Keys: 16739493 | DPs: 62 | 9147 keys/sec | 30m30s
+[Puzzle #74] Keys: 16971016 | DPs: 64 | 9124 keys/sec | 31m0s
+[Puzzle #74] Keys: 17203988 | DPs: 66 | 9103 keys/sec | 31m30s
+[Puzzle #74] Keys: 17445895 | DPs: 67 | 9086 keys/sec | 32m0s
+[Puzzle #74] Keys: 17689991 | DPs: 67 | 9072 keys/sec | 32m30s
+[Puzzle #74] Keys: 17932826 | DPs: 67 | 9057 keys/sec | 33m0s
+[Puzzle #74] Keys: 18184149 | DPs: 68 | 9047 keys/sec | 33m30s
+[Puzzle #74] Keys: 18431858 | DPs: 69 | 9035 keys/sec | 34m0s
+[Puzzle #74] Keys: 18676933 | DPs: 70 | 9023 keys/sec | 34m30s
+[Puzzle #74] Keys: 18935948 | DPs: 72 | 9017 keys/sec | 35m0s
+[Puzzle #74] Keys: 19193530 | DPs: 74 | 9011 keys/sec | 35m30s
+[Puzzle #74] Keys: 19399456 | DPs: 74 | 8981 keys/sec | 36m0s
+[Puzzle #74] Keys: 19611914 | DPs: 79 | 8955 keys/sec | 36m30s
+[Puzzle #74] Keys: 19828103 | DPs: 79 | 8932 keys/sec | 37m0s
+[Puzzle #74] Keys: 20042310 | DPs: 81 | 8908 keys/sec | 37m30s
+[Puzzle #74] Keys: 20255103 | DPs: 82 | 8884 keys/sec | 38m0s
+[Puzzle #74] Keys: 20466513 | DPs: 82 | 8860 keys/sec | 38m30s
+[Puzzle #74] Keys: 20679372 | DPs: 82 | 8837 keys/sec | 39m0s
+[Puzzle #74] Keys: 20891865 | DPs: 82 | 8815 keys/sec | 39m30s
+[Puzzle #74] Keys: 21102322 | DPs: 82 | 8793 keys/sec | 40m0s
+[Puzzle #74] Keys: 21310927 | DPs: 84 | 8770 keys/sec | 40m30s
+[Puzzle #74] Keys: 21524370 | DPs: 84 | 8750 keys/sec | 41m0s
+[Puzzle #74] Keys: 21736763 | DPs: 84 | 8730 keys/sec | 41m30s
+[Puzzle #74] Keys: 21950110 | DPs: 86 | 8710 keys/sec | 42m0s
+[Puzzle #74] Keys: 22160054 | DPs: 88 | 8690 keys/sec | 42m30s
+[Puzzle #74] Keys: 22371097 | DPs: 88 | 8671 keys/sec | 43m0s
+[Puzzle #74] Keys: 22582371 | DPs: 89 | 8652 keys/sec | 43m30s
+[Puzzle #74] Keys: 22793187 | DPs: 89 | 8634 keys/sec | 44m0s
+[Puzzle #74] Keys: 23002622 | DPs: 92 | 8615 keys/sec | 44m30s
+[Puzzle #74] Keys: 23211767 | DPs: 92 | 8597 keys/sec | 45m0s
+[Puzzle #74] Keys: 23422960 | DPs: 94 | 8580 keys/sec | 45m30s
+[Puzzle #74] Keys: 23632908 | DPs: 95 | 8563 keys/sec | 46m0s
+[Puzzle #74] Keys: 23841705 | DPs: 97 | 8545 keys/sec | 46m30s
+[Puzzle #74] Keys: 24052825 | DPs: 97 | 8529 keys/sec | 47m0s
+[Puzzle #74] Keys: 24254340 | DPs: 97 | 8510 keys/sec | 47m30s
+[Puzzle #74] Keys: 24464293 | DPs: 98 | 8495 keys/sec | 48m0s
+[Puzzle #74] Keys: 24673529 | DPs: 98 | 8479 keys/sec | 48m30s
+[Puzzle #74] Keys: 24885382 | DPs: 99 | 8464 keys/sec | 49m0s
+[Puzzle #74] Keys: 25098461 | DPs: 102 | 8451 keys/sec | 49m30s
+[Puzzle #74] Keys: 25310894 | DPs: 102 | 8437 keys/sec | 50m0s
+[Puzzle #74] Keys: 25523450 | DPs: 104 | 8424 keys/sec | 50m30s
+[Puzzle #74] Keys: 25735309 | DPs: 106 | 8410 keys/sec | 51m0s
+[Puzzle #74] Keys: 25946618 | DPs: 106 | 8397 keys/sec | 51m30s
+[Puzzle #74] Keys: 26156363 | DPs: 106 | 8383 keys/sec | 52m0s
+[Puzzle #74] Keys: 26364251 | DPs: 107 | 8370 keys/sec | 52m30s
+[Puzzle #74] Keys: 26575869 | DPs: 107 | 8357 keys/sec | 53m0s
+[Puzzle #74] Keys: 26787498 | DPs: 107 | 8345 keys/sec | 53m30s
+[Puzzle #74] Keys: 26998226 | DPs: 107 | 8333 keys/sec | 54m0s
+[Puzzle #74] Keys: 27208987 | DPs: 108 | 8321 keys/sec | 54m30s
+[Puzzle #74] Keys: 27420893 | DPs: 108 | 8309 keys/sec | 55m0s
+[Puzzle #74] Keys: 27629189 | DPs: 108 | 8297 keys/sec | 55m30s
+[Puzzle #74] Keys: 27837473 | DPs: 109 | 8285 keys/sec | 56m0s
+[Puzzle #74] Keys: 28044996 | DPs: 111 | 8273 keys/sec | 56m30s
+[Puzzle #74] Keys: 28250834 | DPs: 112 | 8260 keys/sec | 57m0s
+[Puzzle #74] Keys: 28459942 | DPs: 114 | 8249 keys/sec | 57m30s
+[Puzzle #74] Keys: 28665245 | DPs: 114 | 8237 keys/sec | 58m0s
+[Puzzle #74] Keys: 28871270 | DPs: 114 | 8225 keys/sec | 58m30s
+[Puzzle #74] Keys: 29075831 | DPs: 115 | 8214 keys/sec | 59m0s
+[Puzzle #74] Keys: 29280853 | DPs: 116 | 8202 keys/sec | 59m30s
+[Puzzle #74] Keys: 29487768 | DPs: 117 | 8191 keys/sec | 1h0m0s
+[Puzzle #74] Keys: 29692734 | DPs: 118 | 8180 keys/sec | 1h0m30s
+[Puzzle #74] Keys: 29898395 | DPs: 118 | 8169 keys/sec | 1h1m0s
+[Puzzle #74] Keys: 30105458 | DPs: 118 | 8159 keys/sec | 1h1m30s
+[Puzzle #74] Keys: 30310737 | DPs: 119 | 8148 keys/sec | 1h2m0s
+[Puzzle #74] Keys: 30515055 | DPs: 120 | 8137 keys/sec | 1h2m30s
+[Puzzle #74] Keys: 30720625 | DPs: 121 | 8127 keys/sec | 1h3m0s
+[Puzzle #74] Keys: 30925528 | DPs: 121 | 8117 keys/sec | 1h3m30s
+[Puzzle #74] Keys: 31131368 | DPs: 121 | 8107 keys/sec | 1h4m0s
+[Puzzle #74] Keys: 31339154 | DPs: 121 | 8098 keys/sec | 1h4m30s
+[Puzzle #74] Keys: 31545447 | DPs: 123 | 8089 keys/sec | 1h5m0s
+[Puzzle #74] Keys: 31752754 | DPs: 124 | 8080 keys/sec | 1h5m30s
+[Puzzle #74] Keys: 31959193 | DPs: 126 | 8071 keys/sec | 1h6m0s
+[Puzzle #74] Keys: 32168056 | DPs: 127 | 8062 keys/sec | 1h6m30s
+[Puzzle #74] Keys: 32375732 | DPs: 127 | 8054 keys/sec | 1h7m0s
+[Puzzle #74] Keys: 32582580 | DPs: 127 | 8045 keys/sec | 1h7m30s
+[Puzzle #74] Keys: 32788045 | DPs: 128 | 8036 keys/sec | 1h8m0s
+[Puzzle #74] Keys: 32995807 | DPs: 130 | 8028 keys/sec | 1h8m30s
+[Puzzle #74] Keys: 33199931 | DPs: 130 | 8019 keys/sec | 1h9m0s
+[Puzzle #74] Keys: 33407939 | DPs: 130 | 8011 keys/sec | 1h9m30s
+[Puzzle #74] Keys: 33614284 | DPs: 130 | 8003 keys/sec | 1h10m0s
+[Puzzle #74] Keys: 33818400 | DPs: 131 | 7995 keys/sec | 1h10m30s
+[Puzzle #74] Keys: 34024396 | DPs: 133 | 7987 keys/sec | 1h11m0s
+[Puzzle #74] Keys: 34231900 | DPs: 133 | 7979 keys/sec | 1h11m30s
+[Puzzle #74] Keys: 34437434 | DPs: 133 | 7972 keys/sec | 1h12m0s
+[Puzzle #74] Keys: 34632242 | DPs: 134 | 7961 keys/sec | 1h12m30s
+[Puzzle #74] Keys: 34827565 | DPs: 135 | 7951 keys/sec | 1h13m0s
+[Puzzle #74] Keys: 35020207 | DPs: 137 | 7941 keys/sec | 1h13m30s
+[Puzzle #74] Keys: 35219493 | DPs: 137 | 7932 keys/sec | 1h14m0s
+[Puzzle #74] Keys: 35422094 | DPs: 139 | 7924 keys/sec | 1h14m30s
+[Puzzle #74] Keys: 35623920 | DPs: 140 | 7916 keys/sec | 1h15m0s
+[Puzzle #74] Keys: 35823960 | DPs: 140 | 7908 keys/sec | 1h15m30s
+[Puzzle #74] Keys: 36025338 | DPs: 140 | 7900 keys/sec | 1h16m0s
+[Puzzle #74] Keys: 36224461 | DPs: 141 | 7892 keys/sec | 1h16m30s
+[Puzzle #74] Keys: 36425950 | DPs: 143 | 7884 keys/sec | 1h17m0s
+[Puzzle #74] Keys: 36624670 | DPs: 144 | 7876 keys/sec | 1h17m30s
+[Puzzle #74] Keys: 36823284 | DPs: 145 | 7868 keys/sec | 1h18m0s
+[Puzzle #74] Keys: 37020587 | DPs: 145 | 7860 keys/sec | 1h18m30s
+[Puzzle #74] Keys: 37217622 | DPs: 146 | 7852 keys/sec | 1h19m0s
+[Puzzle #74] Keys: 37414596 | DPs: 146 | 7844 keys/sec | 1h19m30s
+[Puzzle #74] Keys: 37611608 | DPs: 147 | 7836 keys/sec | 1h20m0s
+[Puzzle #74] Keys: 37805687 | DPs: 147 | 7827 keys/sec | 1h20m30s
+[Puzzle #74] Keys: 38001697 | DPs: 148 | 7819 keys/sec | 1h21m0s
+[Puzzle #74] Keys: 38197242 | DPs: 148 | 7811 keys/sec | 1h21m30s
+[Puzzle #74] Keys: 38388722 | DPs: 148 | 7803 keys/sec | 1h22m0s
+[Puzzle #74] Keys: 38579673 | DPs: 150 | 7794 keys/sec | 1h22m30s
+[Puzzle #74] Keys: 38771870 | DPs: 150 | 7786 keys/sec | 1h23m0s
+[Puzzle #74] Keys: 38964732 | DPs: 150 | 7777 keys/sec | 1h23m30s
+[Puzzle #74] Keys: 39158774 | DPs: 150 | 7770 keys/sec | 1h24m0s
+[Puzzle #74] Keys: 39354584 | DPs: 151 | 7762 keys/sec | 1h24m30s
+[Puzzle #74] Keys: 39550450 | DPs: 151 | 7755 keys/sec | 1h25m0s
+[Puzzle #74] Keys: 39745716 | DPs: 152 | 7748 keys/sec | 1h25m30s
+[Puzzle #74] Keys: 39940338 | DPs: 153 | 7740 keys/sec | 1h26m0s
+[Puzzle #74] Keys: 40136864 | DPs: 153 | 7733 keys/sec | 1h26m30s
+[Puzzle #74] Keys: 40331810 | DPs: 153 | 7726 keys/sec | 1h27m0s
+[Puzzle #74] Keys: 40526488 | DPs: 154 | 7719 keys/sec | 1h27m30s
+[Puzzle #74] Keys: 40720025 | DPs: 157 | 7712 keys/sec | 1h28m0s
+[Puzzle #74] Keys: 40913605 | DPs: 159 | 7705 keys/sec | 1h28m30s
+[Puzzle #74] Keys: 41110156 | DPs: 160 | 7699 keys/sec | 1h29m0s
+[Puzzle #74] Keys: 41303661 | DPs: 160 | 7692 keys/sec | 1h29m30s
+[Puzzle #74] Keys: 41495049 | DPs: 161 | 7684 keys/sec | 1h30m0s
+[Puzzle #74] Keys: 41687135 | DPs: 161 | 7677 keys/sec | 1h30m30s
+[Puzzle #74] Keys: 41879484 | DPs: 161 | 7670 keys/sec | 1h31m0s
+[Puzzle #74] Keys: 42068256 | DPs: 161 | 7663 keys/sec | 1h31m30s
+[Puzzle #74] Keys: 42257926 | DPs: 161 | 7655 keys/sec | 1h32m0s
+[Puzzle #74] Keys: 42448594 | DPs: 163 | 7648 keys/sec | 1h32m30s
+[Puzzle #74] Keys: 42638285 | DPs: 164 | 7641 keys/sec | 1h33m0s
+[Puzzle #74] Keys: 42828091 | DPs: 165 | 7634 keys/sec | 1h33m30s
+[Puzzle #74] Keys: 43015781 | DPs: 166 | 7627 keys/sec | 1h34m0s
+[Puzzle #74] Keys: 43209752 | DPs: 170 | 7621 keys/sec | 1h34m30s
+[Puzzle #74] Keys: 43403240 | DPs: 171 | 7615 keys/sec | 1h35m0s
+[Puzzle #74] Keys: 43591982 | DPs: 172 | 7608 keys/sec | 1h35m30s
+[Puzzle #74] Keys: 43782731 | DPs: 173 | 7601 keys/sec | 1h36m0s
+[Puzzle #74] Keys: 43974672 | DPs: 175 | 7595 keys/sec | 1h36m30s
+[Puzzle #74] Keys: 44165221 | DPs: 176 | 7589 keys/sec | 1h37m0s
+[Puzzle #74] Keys: 44358247 | DPs: 176 | 7583 keys/sec | 1h37m30s
+[Puzzle #74] Keys: 44547336 | DPs: 177 | 7576 keys/sec | 1h38m0s
+[Puzzle #74] Keys: 44737767 | DPs: 178 | 7570 keys/sec | 1h38m30s
+[Puzzle #74] Keys: 44926187 | DPs: 179 | 7563 keys/sec | 1h39m0s
+[Puzzle #74] Keys: 45115116 | DPs: 179 | 7557 keys/sec | 1h39m30s
+[Puzzle #74] Keys: 45302127 | DPs: 181 | 7550 keys/sec | 1h40m0s
+[Puzzle #74] Keys: 45515319 | DPs: 182 | 7548 keys/sec | 1h40m30s
+[Puzzle #74] Keys: 45735417 | DPs: 182 | 7547 keys/sec | 1h41m0s
+[Puzzle #74] Keys: 45951946 | DPs: 184 | 7545 keys/sec | 1h41m30s
+[Puzzle #74] Keys: 46172107 | DPs: 184 | 7544 keys/sec | 1h42m0s
+[Puzzle #74] Keys: 46389934 | DPs: 186 | 7543 keys/sec | 1h42m30s
+[Puzzle #74] Keys: 46608862 | DPs: 188 | 7542 keys/sec | 1h43m0s
+[Puzzle #74] Keys: 46826818 | DPs: 188 | 7541 keys/sec | 1h43m30s
+[Puzzle #74] Keys: 47043846 | DPs: 188 | 7539 keys/sec | 1h44m0s
+[Puzzle #74] Keys: 47259379 | DPs: 190 | 7537 keys/sec | 1h44m30s

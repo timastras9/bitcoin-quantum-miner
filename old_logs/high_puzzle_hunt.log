@@ -1,0 +1,37 @@
+🎯 HIGH-LEVEL BITCOIN PUZZLE SOLVER
+═══════════════════════════════════════════════════════
+
+🖥️  CPU Cores Available: 12
+🎯 Target Puzzles: 74, 76, 77, 78, 79
+📝 Results will be logged to prize_keys_high.txt
+⚡ Using parallel multi-core processing
+
+
+═══════════════════════════════════════════════════════
+🎯 Starting Puzzle #74
+📍 Target Address: 1NLbHuJebVwUZ1XqDjsAyfTRUPwDQbemfv
+🔍 Search Range: 2^73 to 2^74
+📊 Range Size: 9444732965739290427392 keys
+🚀 Launching 12 parallel workers
+═══════════════════════════════════════════════════════
+
+[Puzzle #74] Progress: 0.00000000% | 196.2K keys checked | 10218 keys/sec | Elapsed: 19s
+[Puzzle #74] Progress: 0.00000000% | 396.0K keys checked | 10256 keys/sec | Elapsed: 39s
+[Puzzle #74] Progress: 0.00000000% | 592.7K keys checked | 10256 keys/sec | Elapsed: 58s
+[Puzzle #74] Progress: 0.00000000% | 789.3K keys checked | 10271 keys/sec | Elapsed: 1m17s
+[Puzzle #74] Progress: 0.00000000% | 988.9K keys checked | 10266 keys/sec | Elapsed: 1m36s
+[Puzzle #74] Progress: 0.00000000% | 1.2M keys checked | 10251 keys/sec | Elapsed: 1m56s
+[Puzzle #74] Progress: 0.00000000% | 1.4M keys checked | 10242 keys/sec | Elapsed: 2m16s
+[Puzzle #74] Progress: 0.00000000% | 1.6M keys checked | 10245 keys/sec | Elapsed: 2m35s
+[Puzzle #74] Progress: 0.00000000% | 1.7M keys checked | 10241 keys/sec | Elapsed: 2m45s
+[Puzzle #74] Progress: 0.00000000% | 1.8M keys checked | 10239 keys/sec | Elapsed: 2m55s
+[Puzzle #74] Progress: 0.00000000% | 2.0M keys checked | 10231 keys/sec | Elapsed: 3m15s
+[Puzzle #74] Progress: 0.00000000% | 2.2M keys checked | 10225 keys/sec | Elapsed: 3m35s
+[Puzzle #74] Progress: 0.00000000% | 2.4M keys checked | 10215 keys/sec | Elapsed: 3m55s
+[Puzzle #74] Progress: 0.00000000% | 2.5M keys checked | 10204 keys/sec | Elapsed: 4m5s
+[Puzzle #74] Progress: 0.00000000% | 2.6M keys checked | 10197 keys/sec | Elapsed: 4m15s
+[Puzzle #74] Progress: 0.00000000% | 2.8M keys checked | 10188 keys/sec | Elapsed: 4m34s
+[Puzzle #74] Progress: 0.00000000% | 2.9M keys checked | 10170 keys/sec | Elapsed: 4m45s
+[Puzzle #74] Progress: 0.00000000% | 3.0M keys checked | 10156 keys/sec | Elapsed: 4m55s
+[Puzzle #74] Progress: 0.00000000% | 3.1M keys checked | 10154 keys/sec | Elapsed: 5m5s
+[Puzzle #74] Progress: 0.00000000% | 3.2M keys checked | 10149 keys/sec | Elapsed: 5m15s

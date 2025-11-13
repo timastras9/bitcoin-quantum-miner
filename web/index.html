@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin Puzzle Solver - Local Testing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-solve {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-solve:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-clear {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-clear:hover {
+            background: #e0e0e0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+            color: #667eea;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 5px;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #333;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            color: #000;
+            font-size: 0.9em;
+        }
+
+        .example-addresses {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .example-addresses h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .example-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .example-item:hover {
+            background: #e3e8ff;
+            transform: translateX(5px);
+        }
+
+        .example-address {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+        }
+
+        .example-bits {
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Bitcoin Puzzle Solver</h1>
+        <p class="subtitle">Test the solver on Bitcoin Puzzle Challenge addresses</p>
+
+        <div class="input-group">
+            <label for="address">Bitcoin Address:</label>
+            <input type="text" id="address" placeholder="Enter Bitcoin address (e.g., 1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH)">
+        </div>
+
+        <div class="input-group">
+            <label for="publicKey">Public Key (optional):</label>
+            <input type="text" id="publicKey" placeholder="Enter public key in hex (optional)">
+        </div>
+
+        <div class="input-group">
+            <label for="maxBits">Max Bits to Search:</label>
+            <input type="number" id="maxBits" value="30" min="1" max="40">
+        </div>
+
+        <div class="button-group">
+            <button class="btn-solve" onclick="solve()">🚀 Solve Puzzle</button>
+            <button class="btn-clear" onclick="clearForm()">🗑️ Clear</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Searching for private key...</p>
+        </div>
+
+        <div class="result" id="result">
+            <div class="result-title">
+                <span id="resultIcon">✅</span>
+                <span id="resultMessage"></span>
+            </div>
+            <div id="resultDetails"></div>
+        </div>
+
+        <div class="example-addresses">
+            <h3>📋 Example Puzzle Addresses (Click to test):</h3>
+            <div class="example-item" onclick="fillExample('1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH')">
+                <span class="example-address">1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH</span>
+                <span class="example-bits">Puzzle #1</span>
+            </div>
+            <div class="example-item" onclick="fillExample('1CUNEBjYrCn2y1SdiUMohaKUi4wpP326Lb')">
+                <span class="example-address">1CUNEBjYrCn2y1SdiUMohaKUi4wpP326Lb</span>
+                <span class="example-bits">Puzzle #2</span>
+            </div>
+            <div class="example-item" onclick="fillExample('19ZewH8Kk1PDbSNdJ97FP4EiCjTRaZMZQA')">
+                <span class="example-address">19ZewH8Kk1PDbSNdJ97FP4EiCjTRaZMZQA</span>
+                <span class="example-bits">Puzzle #3</span>
+            </div>
+            <div class="example-item" onclick="fillExample('1E6NuFjCi27W5zoXg8TRdcSRq84zJeBW3k')">
+                <span class="example-address">1E6NuFjCi27W5zoXg8TRdcSRq84zJeBW3k</span>
+                <span class="example-bits">Puzzle #5</span>
+            </div>
+            <div class="example-item" onclick="fillExample('1PitScNLyp2HCygzadCh7FveTnfmpPbfp8')">
+                <span class="example-address">1PitScNLyp2HCygzadCh7FveTnfmpPbfp8</span>
+                <span class="example-bits">Puzzle #6</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function solve() {
+            const address = document.getElementById('address').value.trim();
+            const publicKey = document.getElementById('publicKey').value.trim();
+            const maxBits = parseInt(document.getElementById('maxBits').value);
+
+            if (!address && !publicKey) {
+                alert('Please enter a Bitcoin address or public key');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('result').classList.remove('active');
+
+            try {
+                const response = await fetch('http://localhost:17000/api/solve', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        address: address,
+                        publicKey: publicKey,
+                        maxBits: maxBits
+                    })
+                });
+
+                const data = await response.json();
+                displayResult(data);
+            } catch (error) {
+                displayResult({
+                    success: false,
+                    message: 'Error connecting to server. Make sure the server is running!'
+                });
+            }
+
+            // Hide loading
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        function displayResult(data) {
+            const resultDiv = document.getElementById('result');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultMessage = document.getElementById('resultMessage');
+            const resultDetails = document.getElementById('resultDetails');
+
+            resultDiv.classList.add('active');
+
+            if (data.success) {
+                resultDiv.className = 'result active success';
+                resultIcon.textContent = '🎉';
+                resultMessage.textContent = data.message;
+
+                resultDetails.innerHTML = `
+                    <div class="result-item">
+                        <span class="result-label">Private Key (HEX):</span>
+                        <span class="result-value">${data.privateKey}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Public Key X:</span>
+                        <span class="result-value">${data.publicKeyX}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Public Key Y:</span>
+                        <span class="result-value">${data.publicKeyY}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Bitcoin Address:</span>
+                        <span class="result-value">${data.address}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Hops: ${data.hops} | Time: ${data.time}</span>
+                    </div>
+                `;
+            } else {
+                resultDiv.className = 'result active error';
+                resultIcon.textContent = '❌';
+                resultMessage.textContent = data.message;
+                resultDetails.innerHTML = '';
+            }
+        }
+
+        function fillExample(address) {
+            document.getElementById('address').value = address;
+            document.getElementById('publicKey').value = '';
+        }
+
+        function clearForm() {
+            document.getElementById('address').value = '';
+            document.getElementById('publicKey').value = '';
+            document.getElementById('result').classList.remove('active');
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('address').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') solve();
+        });
+    </script>
+</body>
+</html>

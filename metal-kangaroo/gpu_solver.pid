@@ -1,0 +1,1 @@
+ sleep 8 tail -30 ../puzzle_135_gpu.log

@@ -195,6 +195,50 @@ func pointAdd(x1, y1, x2, y2 *big.Int) (*big.Int, *big.Int) {
 	return x3, y3
 }
 
+// AddPoints is the exported version of pointAdd for use by other packages
+func AddPoints(x1, y1, x2, y2 *big.Int) (*big.Int, *big.Int) {
+	return pointAdd(x1, y1, x2, y2)
+}
+
+// DecompressPublicKey decompresses a public key from X coordinate and prefix
+// prefix: 0x02 for even Y, 0x03 for odd Y
+// Returns (X, Y) coordinates on secp256k1 curve
+func DecompressPublicKey(xHex string, prefix byte) (*big.Int, *big.Int, error) {
+	x, ok := new(big.Int).SetString(xHex, 16)
+	if !ok {
+		return nil, nil, fmt.Errorf("invalid hex string for X coordinate")
+	}
+
+	// Curve equation: y² = x³ + 7 (mod p)
+	// Calculate y² = x³ + 7 mod p
+	x3 := new(big.Int).Exp(x, big.NewInt(3), secp256k1P)
+	ySq := new(big.Int).Add(x3, big.NewInt(7))
+	ySq.Mod(ySq, secp256k1P)
+
+	// For secp256k1, p % 4 = 3, so we can use: y = (y²)^((p+1)/4) mod p
+	exp := new(big.Int).Add(secp256k1P, big.NewInt(1))
+	exp.Div(exp, big.NewInt(4))
+	y := new(big.Int).Exp(ySq, exp, secp256k1P)
+
+	// Check if we need the other root
+	// If y is even and we want odd (prefix 0x03), or y is odd and we want even (prefix 0x02),
+	// then use p - y instead
+	yIsEven := y.Bit(0) == 0
+	wantEven := prefix == 0x02
+
+	if yIsEven != wantEven {
+		y = new(big.Int).Sub(secp256k1P, y)
+	}
+
+	// Verify the point is on the curve
+	yCheck := new(big.Int).Exp(y, big.NewInt(2), secp256k1P)
+	if yCheck.Cmp(ySq) != 0 {
+		return nil, nil, fmt.Errorf("decompressed point not on curve")
+	}
+
+	return x, y, nil
+}
+
 // PublicKeyToAddress converts public key to Bitcoin address
 func PublicKeyToAddress(pubX, pubY *big.Int, compressed bool) string {
 	var pubKeyBytes []byte

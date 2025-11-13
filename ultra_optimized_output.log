@@ -1,0 +1,50 @@
+⚙️  Pre-computing jump table...
+✅ Jump table ready
+🦘 ULTRA-OPTIMIZED Bitcoin Kangaroo - Big Prizes
+═══════════════════════════════════════════════════════
+🖥️  CPU Cores: 12
+🎯 Target: Puzzles 135, 140, 145
+💰 Total Potential: 42 BTC (~$1.89M USD)
+⚡ ULTRA-OPTIMIZED:
+   - Sharded DP maps (16 shards, reduced lock contention)
+   - uint64 DP checks (no big.Int allocation)
+   - Fast uint64 hashing (no string conversion)
+   - In-place big.Int operations
+   - Memory pooling for reduced GC pressure
+═══════════════════════════════════════════════════════
+
+🦘 ULTRA-OPTIMIZED POLLARD'S KANGAROO
+═══════════════════════════════════════════════════════
+🎯 Puzzle #135
+📍 Address: 16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v
+💰 Prize: 13.5 BTC (~$608K USD)
+🔍 Range: 2^134 to 2^135
+📊 Range size: 21778071482940061661655974875633165533184
+🦘 Distinguished point bits: 20
+⚡ Optimizations: Sharded maps, uint64 DP check, fast hashing
+═══════════════════════════════════════════════════════
+
+✅ Public key decompressed
+
+🚀 Launching 12 ultra-optimized tame kangaroos...
+🌟 Launching ultra-optimized wild kangaroo...
+
+🦘 [ULTRA] Jumps: 9043055 | DPs: 10 | 904229 jumps/sec | 10s
+🦘 [ULTRA] Jumps: 18297685 | DPs: 16 | 914774 jumps/sec | 20s
+🦘 [ULTRA] Jumps: 27535917 | DPs: 28 | 917841 jumps/sec | 30s
+🦘 [ULTRA] Jumps: 36819444 | DPs: 36 | 920432 jumps/sec | 40s
+🦘 [ULTRA] Jumps: 45841241 | DPs: 43 | 916814 jumps/sec | 50s
+🦘 [ULTRA] Jumps: 55239933 | DPs: 47 | 920652 jumps/sec | 1m0s
+🦘 [ULTRA] Jumps: 64349163 | DPs: 58 | 919254 jumps/sec | 1m10s
+🦘 [ULTRA] Jumps: 73740917 | DPs: 70 | 921741 jumps/sec | 1m20s
+🦘 [ULTRA] Jumps: 83377911 | DPs: 81 | 926418 jumps/sec | 1m30s
+🦘 [ULTRA] Jumps: 92919877 | DPs: 91 | 929197 jumps/sec | 1m40s
+🦘 [ULTRA] Jumps: 102837758 | DPs: 106 | 934887 jumps/sec | 1m50s
+🦘 [ULTRA] Jumps: 112479185 | DPs: 116 | 937321 jumps/sec | 2m0s
+🦘 [ULTRA] Jumps: 121912050 | DPs: 124 | 937784 jumps/sec | 2m10s
+🦘 [ULTRA] Jumps: 131590118 | DPs: 132 | 939875 jumps/sec | 2m20s
+🦘 [ULTRA] Jumps: 140984210 | DPs: 143 | 939877 jumps/sec | 2m30s
+🦘 [ULTRA] Jumps: 150402926 | DPs: 163 | 940017 jumps/sec | 2m40s
+🦘 [ULTRA] Jumps: 160335342 | DPs: 171 | 943148 jumps/sec | 2m50s
+🦘 [ULTRA] Jumps: 169878710 | DPs: 178 | 943767 jumps/sec | 3m0s
+🦘 [ULTRA] Jumps: 179517692 | DPs: 191 | 944828 jumps/sec | 3m10s

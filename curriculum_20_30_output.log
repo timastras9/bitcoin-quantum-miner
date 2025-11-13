@@ -1,0 +1,112 @@
+🦘 POLLARD'S KANGAROO CURRICULUM TRAINING: Puzzles 20-30
+═══════════════════════════════════════════════════
+🖥️  CPU Cores: 12
+⚡ Strategy: Optimized Pollard's Kangaroo Algorithm
+🦘 Using Tame + Wild kangaroos with Distinguished Points
+═══════════════════════════════════════════════════
+
+⚙️  Pre-computing jump table...
+✅ Jump table ready
+
+
+🔄 ITERATION #1 (DP bits: 12)
+───────────────────────────────────────────────────
+  🎯 Puzzle #20 (bits=20, DP bits=12)
+     ❌ TIMEOUT after 112136909 jumps | 27419 DPs | 300.00s | 373790 jumps/sec
+  🎯 Puzzle #21 (bits=21, DP bits=12)
+     ❌ TIMEOUT after 104921557 jumps | 25477 DPs | 300.00s | 349737 jumps/sec
+  🎯 Puzzle #22 (bits=22, DP bits=12)
+     ❌ TIMEOUT after 111119480 jumps | 27169 DPs | 300.00s | 370397 jumps/sec
+  🎯 Puzzle #23 (bits=24, DP bits=12)
+     ❌ TIMEOUT after 113293302 jumps | 27635 DPs | 300.00s | 377644 jumps/sec
+  🎯 Puzzle #24 (bits=25, DP bits=12)
+     ❌ TIMEOUT after 113431955 jumps | 27536 DPs | 300.00s | 378104 jumps/sec
+  🎯 Puzzle #25 (bits=26, DP bits=12)
+     ❌ TIMEOUT after 113184512 jumps | 27663 DPs | 300.00s | 377281 jumps/sec
+  🎯 Puzzle #26 (bits=27, DP bits=12)
+     ❌ TIMEOUT after 111838769 jumps | 27118 DPs | 300.00s | 372796 jumps/sec
+  🎯 Puzzle #27 (bits=28, DP bits=12)
+     ❌ TIMEOUT after 112250051 jumps | 27442 DPs | 300.00s | 374166 jumps/sec
+  🎯 Puzzle #28 (bits=29, DP bits=12)
+     ❌ TIMEOUT after 111707285 jumps | 27256 DPs | 300.00s | 372356 jumps/sec
+  🎯 Puzzle #29 (bits=30, DP bits=12)
+     ❌ TIMEOUT after 112411206 jumps | 27424 DPs | 300.00s | 374704 jumps/sec
+  🎯 Puzzle #30 (bits=31, DP bits=12)
+     ❌ TIMEOUT after 111661623 jumps | 27092 DPs | 300.00s | 372205 jumps/sec
+
+  📊 Summary: 0/11 solved | Total jumps: 1227956649 | Avg: 111632423 jumps | Avg DPs: 27203
+  ⏱️  Iteration time: 55m0s
+
+🔄 ITERATION #2 (DP bits: 14)
+───────────────────────────────────────────────────
+  🎯 Puzzle #20 (bits=20, DP bits=14)
+     ❌ TIMEOUT after 106000455 jumps | 6471 DPs | 300.00s | 353334 jumps/sec
+  🎯 Puzzle #21 (bits=21, DP bits=14)
+     ❌ TIMEOUT after 105390209 jumps | 6449 DPs | 300.00s | 351300 jumps/sec
+  🎯 Puzzle #22 (bits=22, DP bits=14)
+     ❌ TIMEOUT after 105217751 jumps | 6430 DPs | 300.00s | 350724 jumps/sec
+  🎯 Puzzle #23 (bits=24, DP bits=14)
+     ❌ TIMEOUT after 105506731 jumps | 6418 DPs | 300.00s | 351688 jumps/sec
+  🎯 Puzzle #24 (bits=25, DP bits=14)
+     ❌ TIMEOUT after 105406430 jumps | 6447 DPs | 300.00s | 351355 jumps/sec
+  🎯 Puzzle #25 (bits=26, DP bits=14)
+     ❌ TIMEOUT after 105247955 jumps | 6432 DPs | 300.00s | 350824 jumps/sec
+  🎯 Puzzle #26 (bits=27, DP bits=14)
+     ❌ TIMEOUT after 104800845 jumps | 6400 DPs | 300.00s | 349336 jumps/sec
+  🎯 Puzzle #27 (bits=28, DP bits=14)
+     ❌ TIMEOUT after 104048380 jumps | 6354 DPs | 300.00s | 346827 jumps/sec
+  🎯 Puzzle #28 (bits=29, DP bits=14)
+     ❌ TIMEOUT after 104407496 jumps | 6350 DPs | 300.00s | 348023 jumps/sec
+  🎯 Puzzle #29 (bits=30, DP bits=14)
+     ❌ TIMEOUT after 103530990 jumps | 6319 DPs | 300.00s | 345103 jumps/sec
+  🎯 Puzzle #30 (bits=31, DP bits=14)
+     ❌ TIMEOUT after 102866943 jumps | 6277 DPs | 300.00s | 342889 jumps/sec
+
+  📊 Summary: 0/11 solved | Total jumps: 1152424185 | Avg: 104765835 jumps | Avg DPs: 6395
+  ⏱️  Iteration time: 55m0s
+  📈 Speed change: -6.2% (372107 → 349219 jumps/sec)
+  🎯 Success rate: 0% → 0%
+
+🔄 ITERATION #3 (DP bits: 16)
+───────────────────────────────────────────────────
+  🎯 Puzzle #20 (bits=20, DP bits=16)
+     ❌ TIMEOUT after 116894997 jumps | 1799 DPs | 300.00s | 389650 jumps/sec
+  🎯 Puzzle #21 (bits=21, DP bits=16)
+     ❌ TIMEOUT after 116563583 jumps | 1752 DPs | 300.00s | 388544 jumps/sec
+  🎯 Puzzle #22 (bits=22, DP bits=16)
+     ❌ TIMEOUT after 115667061 jumps | 1781 DPs | 300.00s | 385557 jumps/sec
+  🎯 Puzzle #23 (bits=24, DP bits=16)
+     ❌ TIMEOUT after 119525593 jumps | 1830 DPs | 300.00s | 398418 jumps/sec
+  🎯 Puzzle #24 (bits=25, DP bits=16)
+     ❌ TIMEOUT after 120598254 jumps | 1806 DPs | 300.00s | 401993 jumps/sec
+  🎯 Puzzle #25 (bits=26, DP bits=16)
+     ❌ TIMEOUT after 119611521 jumps | 1840 DPs | 300.00s | 398702 jumps/sec
+  🎯 Puzzle #26 (bits=27, DP bits=16)
+     ❌ TIMEOUT after 119815444 jumps | 1799 DPs | 300.00s | 399383 jumps/sec
+  🎯 Puzzle #27 (bits=28, DP bits=16)
+     ❌ TIMEOUT after 119407074 jumps | 1837 DPs | 300.00s | 398021 jumps/sec
+  🎯 Puzzle #28 (bits=29, DP bits=16)
+     ❌ TIMEOUT after 118075758 jumps | 1812 DPs | 300.00s | 393586 jumps/sec
+  🎯 Puzzle #29 (bits=30, DP bits=16)
+     ❌ TIMEOUT after 118382089 jumps | 1826 DPs | 300.00s | 394606 jumps/sec
+  🎯 Puzzle #30 (bits=31, DP bits=16)
+     ❌ TIMEOUT after 117321589 jumps | 1764 DPs | 300.00s | 391072 jumps/sec
+
+  📊 Summary: 0/11 solved | Total jumps: 1301862963 | Avg: 118351178 jumps | Avg DPs: 1804
+  ⏱️  Iteration time: 55m0s
+  📈 Speed change: +13.0% (349219 → 394503 jumps/sec)
+  🎯 Success rate: 0% → 0%
+
+═══════════════════════════════════════════════════
+🏆 KANGAROO TRAINING COMPLETE
+═══════════════════════════════════════════════════
+
+📈 KANGAROO TRAINING ANALYSIS
+───────────────────────────────────────────────────
+Iteration 1: Avg speed: 372107 jumps/sec | Avg jumps: 111632423 | Success: 0/11
+Iteration 2: Avg speed: 349219 jumps/sec | Avg jumps: 104765835 | Success: 0/11
+Iteration 3: Avg speed: 394503 jumps/sec | Avg jumps: 118351178 | Success: 0/11
+
+🦘 Kangaroo algorithm trained on puzzles 20-30!
+📊 Performance metrics logged to curriculum_20_30.log
+✨ Now using REAL Pollard's Kangaroo with DP collision detection
