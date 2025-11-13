@@ -400,10 +400,12 @@ kernel void init_kangaroos_optimized(
     device AffinePoint* positions [[buffer(1)]],
     uint gid [[thread_position_in_grid]])
 {
-    // TEMP: Just write G directly to test if GPU writes work
+    // HARDCODE test values to confirm GPU writes work
     AffinePoint g;
-    g.x = GX;
-    g.y = GY;
+    g.x.d0 = uint4(0xDEADBEEF, 0xCAFEBABE, 0x12345678, 0xABCDEF00);
+    g.x.d1 = uint4(0x11111111, 0x22222222, 0x33333333, 0x44444444);
+    g.y.d0 = uint4(0,0,0,0);
+    g.y.d1 = uint4(0,0,0,0);
     g.is_infinity = 0;
     g.padding[0] = 0;
     g.padding[1] = 0;
