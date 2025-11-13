@@ -342,38 +342,8 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
             newDP.kangaroo_id = i;
             newDP.timestamp = time(NULL);
 
-            // CHECK FOR COLLISION: Compare new DP with all existing DPs
-            for (int j = 0; j < ctx->dpCount; j++) {
-                DistinguishedPoint *existingDP = &ctx->dpStorage[j];
-
-                // Check if X coordinates match AND types are different (tame vs wild)
-                if (existingDP->is_tame != newDP.is_tame) {
-                    bool x_match = true;
-                    for (int k = 0; k < 8; k++) {
-                        if (existingDP->x.d0[k % 4] != newDP.x.d0[k % 4] ||
-                            existingDP->x.d1[k % 4] != newDP.x.d1[k % 4]) {
-                            x_match = false;
-                            break;
-                        }
-                    }
-
-                    if (x_match) {
-                        printf("\n\n🎉🎉🎉 COLLISION FOUND! 🎉🎉🎉\n");
-                        printf("Tame kangaroo #%d met Wild kangaroo #%d\n",
-                               existingDP->is_tame ? existingDP->kangaroo_id : newDP.kangaroo_id,
-                               existingDP->is_tame ? newDP.kangaroo_id : existingDP->kangaroo_id);
-                        printf("X coordinate match detected!\n");
-                        printf("Distance difference: Calculate private key from this!\n");
-                        printf("Tame distance: ");
-                        for (int k = 7; k >= 0; k--) printf("%08x", existingDP->distance.d1[k%4]);
-                        printf("\nWild distance: ");
-                        for (int k = 7; k >= 0; k--) printf("%08x", newDP.distance.d1[k%4]);
-                        printf("\n\n🏆 PUZZLE 135 SOLUTION FOUND! 🏆\n\n");
-                        pthread_mutex_unlock(&ctx->dpMutex);
-                        exit(0);
-                    }
-                }
-            }
+            // TODO: Add efficient collision detection with hash table
+            // Current O(n²) loop was blocking performance
 
             ctx->dpStorage[ctx->dpCount++] = newDP;
 
