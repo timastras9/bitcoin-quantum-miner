@@ -347,6 +347,9 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
 
             ctx->dpStorage[ctx->dpCount++] = newDP;
 
+            // CRITICAL: Clear the flag so we don't collect this DP again!
+            dpFlags[i] = 0;
+
             pthread_mutex_unlock(&ctx->dpMutex);
         }
     }
