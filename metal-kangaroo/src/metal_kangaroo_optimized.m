@@ -368,12 +368,18 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
         }
     }
 
-    // Debug: print DP collection stats every 10000 rounds (less verbose)
+    // Debug: Check if positions are changing
     static int roundCount = 0;
+    static uint32_t lastX = 0;
     roundCount++;
+
+    uint32_t currentX = positions[0].x.d0[0];
+
     if (roundCount % 10000 == 0) {
-        printf("[DP DEBUG] Round %d: Found %d DPs this round, collected %d, total %d\n",
-               roundCount, dpsFoundThisRound, dpsCollectedThisRound, ctx->dpCount);
+        printf("[DP DEBUG] Round %d: Found %d DPs, collected %d, total %d | Position[0].x.d0[0]: 0x%08x (changed: %s)\n",
+               roundCount, dpsFoundThisRound, dpsCollectedThisRound, ctx->dpCount,
+               currentX, (currentX != lastX) ? "YES" : "NO");
+        lastX = currentX;
     }
 }
 
