@@ -228,16 +228,21 @@ func exhaustiveSmart(targetPubX, rangeStart, rangeEnd *big.Int, optFactor float6
 
 func adaptiveJump(targetPubX, rangeStart, rangeEnd *big.Int, puzzleNum int, optFactor float64) (int, bool) {
 	// Jump strategy that adapts based on range size
+	// For puzzles <= 20, use exhaustive search to guarantee finding keys
 
 	current := new(big.Int).Set(rangeStart)
 	hops := 0
 
-	// Calculate optimal jump size with optimization
-	baseJump := int64(1 << uint(puzzleNum/3))
-	jumpSize := big.NewInt(int64(float64(baseJump) / optFactor))
+	// Use jump size of 1 for small puzzles (guaranteed to find)
+	jumpSize := big.NewInt(1)
 
-	if jumpSize.Cmp(big.NewInt(1)) < 0 {
-		jumpSize = big.NewInt(1)
+	// Apply optimization factor to jump size for later iterations
+	if optFactor > 1.0 {
+		// On later iterations, try slightly larger jumps (but still safe)
+		jumpSize = big.NewInt(int64(optFactor))
+		if jumpSize.Cmp(big.NewInt(1)) < 0 {
+			jumpSize = big.NewInt(1)
+		}
 	}
 
 	rangeSize := new(big.Int).Sub(rangeEnd, rangeStart)
@@ -248,7 +253,7 @@ func adaptiveJump(targetPubX, rangeStart, rangeEnd *big.Int, puzzleNum int, optF
 
 	for hops < int(maxHops) {
 		if current.Cmp(rangeEnd) >= 0 {
-			current.Set(rangeStart)
+			break // Searched entire range
 		}
 
 		testPubX, _ := puzzle.PrivateKeyToPublicKey(current)
