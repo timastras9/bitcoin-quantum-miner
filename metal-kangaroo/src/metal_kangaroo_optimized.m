@@ -351,9 +351,10 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
             newDP.kangaroo_id = i;
             newDP.timestamp = time(NULL);
 
-            // COLLISION DETECTION: Check if opposite type kangaroo found same X
+            // COLLISION DETECTION: Check recent DPs only (last 100K to avoid slowdown)
             bool collision = false;
-            for (int j = 0; j < ctx->dpCount; j++) {
+            int startIdx = (ctx->dpCount > 100000) ? (ctx->dpCount - 100000) : 0;
+            for (int j = startIdx; j < ctx->dpCount; j++) {
                 DistinguishedPoint *existing = &ctx->dpStorage[j];
 
                 // Only check opposite types (tame vs wild)
