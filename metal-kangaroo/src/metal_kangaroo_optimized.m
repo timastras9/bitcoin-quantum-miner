@@ -436,12 +436,13 @@ int main(int argc, char **argv) {
     // Precompute jump table with real EC operations
     precompute_jump_table(ctx);
 
-    // Example: Puzzle 40
+    // Puzzle 135: 13.5 BTC (~$608K USD)
+    // Address: 16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v
     solve_puzzle(ctx,
-                 "a2efa402fd5268400c77c20e574ba86409ededee7c4020e4b9f0edbee53de0d4",
-                 "e0184e09b9e95ffe85b8dfece7b32d75b52b0b3c88cc4b02f61df3b9fd3a2b08",
-                 "8000000000",  // 2^39
-                 "10000000000"); // 2^40
+                 "145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",  // Compressed 02 prefix
+                 "0000000000000000000000000000000000000000000000000000000000000000",  // Y coordinate (derive from x with 02 prefix)
+                 "20000000000000000000000000000000000",  // 2^134
+                 "40000000000000000000000000000000000"); // 2^135
 
     return 0;
 }
