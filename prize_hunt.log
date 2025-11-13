@@ -1,0 +1,123 @@
+🎓 Curriculum Learning: Progressive Puzzle Solving
+===================================================
+
+PRIZE HUNTING MODE:
+  • Target puzzles 21-40 (REAL Bitcoin prizes!)
+  • No hop limits - exhaustive search
+  • Log private keys, addresses, public keys
+  • Save to prize_keys.txt for claiming rewards
+
+📚 TARGET: Puzzles 21-40 (UNSOLVED - REAL PRIZES!)
+   Running without hop limits
+   Will log any found keys to prize_keys.txt
+
+Starting curriculum training...
+
+═══════════════════════════════════════════════════════
+
+🔄 ITERATION #1
+─────────────────────────────────────────────────────
+    [Puzzle #21] Starting exhaustive search with step=1000...
+    [Puzzle #21] Exhausted range after 1049 hops
+  ✗ Puzzle #21:   1049 hops
+    [Puzzle #22] Starting exhaustive search with step=1000...
+    [Puzzle #22] Exhausted range after 2098 hops
+  ✗ Puzzle #22:   2098 hops
+    [Puzzle #23] Starting exhaustive search with step=1000...
+    [Puzzle #23] Exhausted range after 4195 hops
+  ✗ Puzzle #23:   4195 hops
+    [Puzzle #24] Starting exhaustive search with step=1000...
+    [Puzzle #24] Exhausted range after 8389 hops
+  ✗ Puzzle #24:   8389 hops
+    [Puzzle #25] Starting exhaustive search with step=1000...
+    [Puzzle #25] Exhausted range after 16778 hops
+  ✗ Puzzle #25:  16778 hops
+    [Puzzle #26] Starting exhaustive search with step=10000...
+    [Puzzle #26] Exhausted range after 3356 hops
+  ✗ Puzzle #26:   3356 hops
+    [Puzzle #27] Starting exhaustive search with step=10000...
+    [Puzzle #27] Exhausted range after 6711 hops
+  ✗ Puzzle #27:   6711 hops
+    [Puzzle #28] Starting exhaustive search with step=10000...
+    [Puzzle #28] Exhausted range after 13422 hops
+  ✗ Puzzle #28:  13422 hops
+    [Puzzle #29] Starting exhaustive search with step=10000...
+    [Puzzle #29] Exhausted range after 26844 hops
+  ✗ Puzzle #29:  26844 hops
+    [Puzzle #30] Starting exhaustive search with step=10000...
+    [Puzzle #30] Exhausted range after 53688 hops
+  ✗ Puzzle #30:  53688 hops
+    [Puzzle #31] Starting exhaustive search with step=100000...
+    [Puzzle #31] Exhausted range after 10738 hops
+  ✗ Puzzle #31:  10738 hops
+    [Puzzle #32] Starting exhaustive search with step=100000...
+    [Puzzle #32] Exhausted range after 21475 hops
+  ✗ Puzzle #32:  21475 hops
+    [Puzzle #33] Starting exhaustive search with step=100000...
+    [Puzzle #33] Exhausted range after 42950 hops
+  ✗ Puzzle #33:  42950 hops
+    [Puzzle #34] Starting exhaustive search with step=100000...
+    [Puzzle #34] Exhausted range after 85900 hops
+  ✗ Puzzle #34:  85900 hops
+    [Puzzle #35] Starting exhaustive search with step=100000...
+🎓 Curriculum Learning: Progressive Puzzle Solving
+===================================================
+
+PRIZE HUNTING MODE:
+  • Target puzzles 21-40 (REAL Bitcoin prizes!)
+  • No hop limits - exhaustive search
+  • Log private keys, addresses, public keys
+  • Save to prize_keys.txt for claiming rewards
+
+📚 TARGET: Puzzles 21-40 (UNSOLVED - REAL PRIZES!)
+   Running without hop limits
+   Will log any found keys to prize_keys.txt
+
+Starting curriculum training...
+
+═══════════════════════════════════════════════════════
+
+🔄 ITERATION #1
+─────────────────────────────────────────────────────
+    [Puzzle #21] Starting exhaustive search with step=1...
+    [Puzzle #21] 🎯 KEY FOUND at hop 349526!
+
+╔═══════════════════════════════════════════════════════════╗
+║  🎉🎉🎉 PUZZLE #21 SOLVED! 🎉🎉🎉                    ║
+╚═══════════════════════════════════════════════════════════╝
+
+🔑 Private Key (HEX): 0000000000000000000000000000000000000000000000000000000000155555
+🔑 Private Key (DEC): 1398101
+
+📍 Public Key X: 754d90fe5bf7cfdc7eac12f4a639fc15f91a4e38dce0fe59857e12700e44d991
+📍 Public Key Y: 022708757e65c36714d0c4c49ddbbb146ae2f0151c57b6e8bcd8eacc561e34f4
+
+💰 Bitcoin Address: 1Q1dZAQ9VR2KfXLNtY3M1YKHEvnhBbAkNw
+💰 Prize: ~2.1 BTC
+
+✅ Details saved to prize_keys.txt
+📋 Import private key to Bitcoin wallet to claim prize!
+
+    [Puzzle #22] Starting exhaustive search with step=1...
+    [Puzzle #22] 🎯 KEY FOUND at hop 181231!
+
+╔═══════════════════════════════════════════════════════════╗
+║  🎉🎉🎉 PUZZLE #22 SOLVED! 🎉🎉🎉                    ║
+╚═══════════════════════════════════════════════════════════╝
+
+🔑 Private Key (HEX): 000000000000000000000000000000000000000000000000000000000022c3ee
+🔑 Private Key (DEC): 2278382
+
+📍 Public Key X: c4bd66267f7c3428455649ffe2c80a63293d0e5d4c5ef1ac5cf3a9f1cf5f5b4d
+📍 Public Key Y: 18b3aa7c86da325a585622ddabf9bf31ce151cc6c7a9407178e6ca3f9db7cb9f
+
+💰 Bitcoin Address: 1A8CGNqaq3Xa6Nthbad5JRvb6dyXM6bcAJ
+💰 Prize: ~2.2 BTC
+
+✅ Details saved to prize_keys.txt
+📋 Import private key to Bitcoin wallet to claim prize!
+
+    [Puzzle #23] Starting exhaustive search with step=10...
+    [Puzzle #23] Exhausted range after 419431 hops
+  ✗ Puzzle #23: 419431 hops
+    [Puzzle #24] Starting exhaustive search with step=10...
