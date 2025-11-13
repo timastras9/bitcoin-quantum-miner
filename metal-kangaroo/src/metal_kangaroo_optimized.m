@@ -331,17 +331,8 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
     ECPoint *positions = (ECPoint*)[ctx->positionsBuffer contents];
     uint256_t *distances = (uint256_t*)[ctx->distancesBuffer contents];
 
-    int dpsFoundThisRound = 0;
-    int dpsCollectedThisRound = 0;
-
-    // First count how many flags are set
-    for (int i = 0; i < NUM_KANGAROOS; i++) {
-        if (dpFlags[i] == 1) dpsFoundThisRound++;
-    }
-
     for (int i = 0; i < NUM_KANGAROOS; i++) {
         if (dpFlags[i] == 1 && ctx->dpCount < MAX_DP_STORAGE) {
-            dpsCollectedThisRound++;
             pthread_mutex_lock(&ctx->dpMutex);
 
             DistinguishedPoint newDP;
@@ -368,19 +359,7 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
         }
     }
 
-    // Debug: Check if positions are changing
-    static int roundCount = 0;
-    static uint32_t lastX = 0;
-    roundCount++;
-
-    uint32_t currentX = positions[0].x.d0[0];
-
-    if (roundCount % 10000 == 0) {
-        printf("[DP DEBUG] Round %d: Found %d DPs, collected %d, total %d | Position[0].x.d0[0]: 0x%08x (changed: %s)\n",
-               roundCount, dpsFoundThisRound, dpsCollectedThisRound, ctx->dpCount,
-               currentX, (currentX != lastX) ? "YES" : "NO");
-        lastX = currentX;
-    }
+    // Removed verbose debug output
 }
 
 // ============================================================================
@@ -434,18 +413,11 @@ void solve_puzzle(MetalKangarooContext *ctx,
     [initBuffer commit];
     [initBuffer waitUntilCompleted];
 
-    // Debug: Check if GPU wrote anything
     ECPoint *positions = (ECPoint*)[ctx->positionsBuffer contents];
-    printf("✅ GPU initialized!\n");
-    printf("   Position[0].x.d0[0] = 0x%08x\n", positions[0].x.d0[0]);
-    printf("   Position[0].x.d0[1] = 0x%08x\n", positions[0].x.d0[1]);
-    printf("   Position[0].x.d0[2] = 0x%08x\n", positions[0].x.d0[2]);
-    printf("   Position[0].x.d0[3] = 0x%08x\n", positions[0].x.d0[3]);
-    printf("   Position[0].is_infinity = %u\n", positions[0].is_infinity);
-
+    printf("✅ GPU initialized! First position: 0x%08x%08x%08x%08x\n",
+           positions[0].x.d0[3], positions[0].x.d0[2], positions[0].x.d0[1], positions[0].x.d0[0]);
+    printf("🚀 Starting kangaroo hunt...\n\n");
     fflush(stdout);
-
-    printf("🚀 Starting OPTIMIZED GPU kangaroo hunt...\n\n");
 
     // Main loop
     while (1) {
@@ -457,9 +429,9 @@ void solve_puzzle(MetalKangarooContext *ctx,
             if (elapsed == 0) elapsed = 1;
             double rate = (double)ctx->totalJumps / elapsed;
 
-            printf("🦘 Jumps: %llu | DPs: %d | %.0f jumps/sec | %lds elapsed [DEBUG: dpCount=%d, MAX=%d]\n",
-                   ctx->totalJumps, ctx->dpCount, rate, elapsed, ctx->dpCount, MAX_DP_STORAGE);
-            fflush(stdout);  // Force output immediately
+            printf("🦘 Jumps: %llu | DPs: %d | %.0fM jumps/sec | %lds\n",
+                   ctx->totalJumps, ctx->dpCount, rate/1000000.0, elapsed);
+            fflush(stdout);
         }
     }
 }
