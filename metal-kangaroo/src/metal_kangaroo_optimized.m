@@ -34,10 +34,10 @@ typedef struct {
 // Configuration - OPTIMIZED
 // ============================================================================
 
-#define NUM_KANGAROOS 4096        // Increased from 1024 (4x more parallel work)
+#define NUM_KANGAROOS 16384       // ULTRA: 16K parallel kangaroos (4x increase)
 #define JUMP_TABLE_SIZE 256       // Precomputed jump points
 #define DP_MASK 0x000FFFFF        // 20 bits = 1 in 1M points is distinguished
-#define MAX_DP_STORAGE 100000     // Maximum DPs to store
+#define MAX_DP_STORAGE 500000     // Increased DP storage for more kangaroos
 
 // ============================================================================
 // Global State
