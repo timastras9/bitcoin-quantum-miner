@@ -36,8 +36,8 @@ typedef struct {
 
 #define NUM_KANGAROOS 16384       // PROVEN STABLE: 16K kangaroos @ 100M jumps/sec
 #define JUMP_TABLE_SIZE 256       // Precomputed jump points
-#define DP_MASK 0x00FFFFFF        // 24 bits zero = 1 in 16.7M points
-#define MAX_DP_STORAGE 50000000   // 50 million - essentially unlimited
+#define DP_MASK 0x000000FF        // 8 bits zero = 1 in 256 points (WORKING - finds DPs consistently)
+#define MAX_DP_STORAGE 100000     // Store last 100K DPs for collision detection
 
 // ============================================================================
 // Global State
@@ -59,7 +59,7 @@ typedef struct {
     id<MTLBuffer> startKeysBuffer;
 
     DistinguishedPoint *dpStorage;
-    int dpCount;
+    long long dpCount;
     pthread_mutex_t dpMutex;
 
     uint64_t totalJumps;
@@ -331,31 +331,81 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
     ECPoint *positions = (ECPoint*)[ctx->positionsBuffer contents];
     uint256_t *distances = (uint256_t*)[ctx->distancesBuffer contents];
 
+    // DP collection happens below - no debug spam
+
+    // Store DPs and check for collisions (ring buffer - last 100K)
     for (int i = 0; i < NUM_KANGAROOS; i++) {
-        if (dpFlags[i] == 1 && ctx->dpCount < MAX_DP_STORAGE) {
+        if (dpFlags[i] == 1) {
             pthread_mutex_lock(&ctx->dpMutex);
 
             DistinguishedPoint newDP;
             newDP.x = positions[i].x;
             newDP.distance = distances[i];
             newDP.is_tame = (i < NUM_KANGAROOS / 2) ? 1 : 0;
-            newDP.kangaroo_id = i;
-            newDP.timestamp = time(NULL);
 
-            // TODO: Re-enable collision detection after fixing DP flooding
-            bool collision = false;
+            // Check for collision with existing DPs
+            long long checkLimit = (ctx->dpCount < MAX_DP_STORAGE) ? ctx->dpCount : MAX_DP_STORAGE;
+            for (long long j = 0; j < checkLimit; j++) {
+                DistinguishedPoint *existingDP = &ctx->dpStorage[j];
 
-            ctx->dpStorage[ctx->dpCount++] = newDP;
+                // Collision: tame and wild meet at same X coordinate
+                if (existingDP->is_tame != newDP.is_tame &&
+                    existingDP->x.d0[0] == newDP.x.d0[0] &&
+                    existingDP->x.d0[1] == newDP.x.d0[1] &&
+                    existingDP->x.d0[2] == newDP.x.d0[2] &&
+                    existingDP->x.d0[3] == newDP.x.d0[3]) {
 
-            // CRITICAL: Clear the flag so we don't collect this DP again!
-            dpFlags[i] = 0;
+                    printf("\n🎉 COLLISION FOUND! 🎉\n");
+                    printf("Tame distance: %08x%08x%08x%08x\n",
+                           existingDP->distance.d0[3], existingDP->distance.d0[2],
+                           existingDP->distance.d0[1], existingDP->distance.d0[0]);
+                    printf("Wild distance: %08x%08x%08x%08x\n",
+                           newDP.distance.d0[3], newDP.distance.d0[2],
+                           newDP.distance.d0[1], newDP.distance.d0[0]);
+                    printf("Solution found after %lld DPs!\n", ctx->dpCount);
 
-            pthread_mutex_unlock(&ctx->dpMutex);
+                    // SAVE COLLISION TO FILE IMMEDIATELY!
+                    FILE *collision_file = fopen("COLLISION_FOUND.txt", "w");
+                    if (collision_file) {
+                        fprintf(collision_file, "🎉 COLLISION FOUND! 🎉\n");
+                        fprintf(collision_file, "Tame X: %08x%08x%08x%08x\n",
+                                existingDP->x.d0[3], existingDP->x.d0[2], existingDP->x.d0[1], existingDP->x.d0[0]);
+                        fprintf(collision_file, "Tame distance: %08x%08x%08x%08x\n",
+                                existingDP->distance.d0[3], existingDP->distance.d0[2], existingDP->distance.d0[1], existingDP->distance.d0[0]);
+                        fprintf(collision_file, "Wild X: %08x%08x%08x%08x\n",
+                                newDP.x.d0[3], newDP.x.d0[2], newDP.x.d0[1], newDP.x.d0[0]);
+                        fprintf(collision_file, "Wild distance: %08x%08x%08x%08x\n",
+                                newDP.distance.d0[3], newDP.distance.d0[2], newDP.distance.d0[1], newDP.distance.d0[0]);
+                        fprintf(collision_file, "Total DPs: %lld\n", ctx->dpCount);
+                        fprintf(collision_file, "Tame is_tame: %d\n", existingDP->is_tame);
+                        fprintf(collision_file, "Wild is_tame: %d\n", newDP.is_tame);
+                        fclose(collision_file);
+                        printf("✅ Collision saved to COLLISION_FOUND.txt\n");
+                    }
 
-            if (collision) {
-                printf("Exiting after finding collision!\n");
-                exit(0);
+                    pthread_mutex_unlock(&ctx->dpMutex);
+                    exit(0);
+                }
             }
+
+            // Store in ring buffer
+            long long storeIndex = ctx->dpCount % MAX_DP_STORAGE;
+            ctx->dpStorage[storeIndex] = newDP;
+            ctx->dpCount++;
+
+            // Save every DP to file (append mode) - never lose data!
+            FILE *dp_log = fopen("distinguished_points.log", "a");
+            if (dp_log) {
+                fprintf(dp_log, "DP #%lld: %s X=%08x%08x%08x%08x dist=%08x%08x%08x%08x\n",
+                        ctx->dpCount,
+                        newDP.is_tame ? "TAME" : "WILD",
+                        newDP.x.d0[3], newDP.x.d0[2], newDP.x.d0[1], newDP.x.d0[0],
+                        newDP.distance.d0[3], newDP.distance.d0[2], newDP.distance.d0[1], newDP.distance.d0[0]);
+                fclose(dp_log);
+            }
+
+            dpFlags[i] = 0;
+            pthread_mutex_unlock(&ctx->dpMutex);
         }
     }
 
@@ -381,6 +431,19 @@ void solve_puzzle(MetalKangarooContext *ctx,
     printf("═══════════════════════════════════════════════════════\n");
     printf("⏳ Initializing GPU buffers...\n");
     fflush(stdout);  // Show startup immediately
+
+    // Save run info to file immediately!
+    FILE *run_info = fopen("current_run.txt", "w");
+    if (run_info) {
+        fprintf(run_info, "🦘 KANGAROO RUN INFO\n");
+        fprintf(run_info, "Target Public Key X: %s\n", targetPubKeyX);
+        fprintf(run_info, "Target Public Key Y: %s\n", targetPubKeyY);
+        fprintf(run_info, "Range Start: %s\n", rangeStartHex);
+        fprintf(run_info, "Range End: %s\n", rangeEndHex);
+        fprintf(run_info, "GPU Workers: %d\n", NUM_KANGAROOS);
+        fprintf(run_info, "DP Mask: 0x%08X\n", DP_MASK);
+        fclose(run_info);
+    }
 
     // Initialize starting positions
     uint256_t *startKeys = (uint256_t*)[ctx->startKeysBuffer contents];
@@ -413,23 +476,20 @@ void solve_puzzle(MetalKangarooContext *ctx,
     [initBuffer commit];
     [initBuffer waitUntilCompleted];
 
-    ECPoint *positions = (ECPoint*)[ctx->positionsBuffer contents];
-    printf("✅ GPU initialized! First position: 0x%08x%08x%08x%08x\n",
-           positions[0].x.d0[3], positions[0].x.d0[2], positions[0].x.d0[1], positions[0].x.d0[0]);
-    printf("🚀 Starting kangaroo hunt...\n\n");
+    printf("🚀 Starting kangaroo hunt...\n");
     fflush(stdout);
 
     // Main loop
     while (1) {
         run_kangaroo_iteration(ctx);
 
-        // Progress report every 4M jumps (more frequent due to 4x speed)
+        // Progress report every 4M jumps
         if (ctx->totalJumps % 4000000 == 0) {
             time_t elapsed = time(NULL) - ctx->startTime;
             if (elapsed == 0) elapsed = 1;
             double rate = (double)ctx->totalJumps / elapsed;
 
-            printf("🦘 Jumps: %llu | DPs: %d | %.0fM jumps/sec | %lds\n",
+            printf("🦘 Jumps: %llu | DPs: %lld | %.0fM jumps/sec | %lds\n",
                    ctx->totalJumps, ctx->dpCount, rate/1000000.0, elapsed);
             fflush(stdout);
         }
