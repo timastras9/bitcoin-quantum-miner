@@ -25,6 +25,7 @@ typedef struct {
 typedef struct {
     uint256_t x;
     uint256_t distance;
+    uint256_t start_position;  // CRITICAL: Store where this kangaroo started
     uint32_t is_tame;
     uint32_t kangaroo_id;
     uint64_t timestamp;
@@ -110,6 +111,34 @@ void uint256_add_int(uint256_t *out, const uint256_t *a, uint64_t b) {
         uint64_t sum = (uint64_t)a->d1[i] + carry;
         out->d1[i] = (uint32_t)sum;
         carry = sum >> 32;
+    }
+}
+
+void uint256_add(uint256_t *out, const uint256_t *a, const uint256_t *b) {
+    uint64_t carry = 0;
+    for (int i = 0; i < 4; i++) {
+        uint64_t sum = (uint64_t)a->d0[i] + (uint64_t)b->d0[i] + carry;
+        out->d0[i] = (uint32_t)sum;
+        carry = sum >> 32;
+    }
+    for (int i = 0; i < 4; i++) {
+        uint64_t sum = (uint64_t)a->d1[i] + (uint64_t)b->d1[i] + carry;
+        out->d1[i] = (uint32_t)sum;
+        carry = sum >> 32;
+    }
+}
+
+void uint256_sub(uint256_t *out, const uint256_t *a, const uint256_t *b) {
+    uint64_t borrow = 0;
+    for (int i = 0; i < 4; i++) {
+        uint64_t diff = (uint64_t)a->d0[i] - (uint64_t)b->d0[i] - borrow;
+        out->d0[i] = (uint32_t)diff;
+        borrow = (diff >> 32) & 1;
+    }
+    for (int i = 0; i < 4; i++) {
+        uint64_t diff = (uint64_t)a->d1[i] - (uint64_t)b->d1[i] - borrow;
+        out->d1[i] = (uint32_t)diff;
+        borrow = (diff >> 32) & 1;
     }
 }
 
@@ -334,6 +363,8 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
     // DP collection happens below - no debug spam
 
     // Store DPs and check for collisions (ring buffer - last 100K)
+    uint256_t *startKeys = (uint256_t*)[ctx->startKeysBuffer contents];
+
     for (int i = 0; i < NUM_KANGAROOS; i++) {
         if (dpFlags[i] == 1) {
             pthread_mutex_lock(&ctx->dpMutex);
@@ -341,6 +372,7 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
             DistinguishedPoint newDP;
             newDP.x = positions[i].x;
             newDP.distance = distances[i];
+            newDP.start_position = startKeys[i];  // CRITICAL: Store where this kangaroo started!
             newDP.is_tame = (i < NUM_KANGAROOS / 2) ? 1 : 0;
 
             // Check for collision with existing DPs
@@ -356,31 +388,54 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
                     existingDP->x.d0[3] == newDP.x.d0[3]) {
 
                     printf("\n🎉 COLLISION FOUND! 🎉\n");
+
+                    // Determine which is tame and which is wild
+                    DistinguishedPoint *tame = existingDP->is_tame ? existingDP : &newDP;
+                    DistinguishedPoint *wild = existingDP->is_tame ? &newDP : existingDP;
+
                     printf("Tame distance: %08x%08x%08x%08x\n",
-                           existingDP->distance.d0[3], existingDP->distance.d0[2],
-                           existingDP->distance.d0[1], existingDP->distance.d0[0]);
+                           tame->distance.d0[3], tame->distance.d0[2],
+                           tame->distance.d0[1], tame->distance.d0[0]);
                     printf("Wild distance: %08x%08x%08x%08x\n",
-                           newDP.distance.d0[3], newDP.distance.d0[2],
-                           newDP.distance.d0[1], newDP.distance.d0[0]);
+                           wild->distance.d0[3], wild->distance.d0[2],
+                           wild->distance.d0[1], wild->distance.d0[0]);
                     printf("Solution found after %lld DPs!\n", ctx->dpCount);
 
-                    // SAVE COLLISION TO FILE IMMEDIATELY!
+                    // CALCULATE PRIVATE KEY IMMEDIATELY!
+                    // Formula: private_key = tame_start + tame_distance - wild_distance
+                    uint256_t private_key;
+                    uint256_add(&private_key, &tame->start_position, &tame->distance);
+                    uint256_sub(&private_key, &private_key, &wild->distance);
+
+                    printf("\n💎 PRIVATE KEY FOUND! 💎\n");
+                    printf("Private Key: %08x%08x%08x%08x\n",
+                           private_key.d0[3], private_key.d0[2], private_key.d0[1], private_key.d0[0]);
+
+                    // SAVE COLLISION AND PRIVATE KEY TO FILE IMMEDIATELY!
                     FILE *collision_file = fopen("COLLISION_FOUND.txt", "w");
                     if (collision_file) {
-                        fprintf(collision_file, "🎉 COLLISION FOUND! 🎉\n");
-                        fprintf(collision_file, "Tame X: %08x%08x%08x%08x\n",
-                                existingDP->x.d0[3], existingDP->x.d0[2], existingDP->x.d0[1], existingDP->x.d0[0]);
-                        fprintf(collision_file, "Tame distance: %08x%08x%08x%08x\n",
-                                existingDP->distance.d0[3], existingDP->distance.d0[2], existingDP->distance.d0[1], existingDP->distance.d0[0]);
-                        fprintf(collision_file, "Wild X: %08x%08x%08x%08x\n",
-                                newDP.x.d0[3], newDP.x.d0[2], newDP.x.d0[1], newDP.x.d0[0]);
-                        fprintf(collision_file, "Wild distance: %08x%08x%08x%08x\n",
-                                newDP.distance.d0[3], newDP.distance.d0[2], newDP.distance.d0[1], newDP.distance.d0[0]);
-                        fprintf(collision_file, "Total DPs: %lld\n", ctx->dpCount);
-                        fprintf(collision_file, "Tame is_tame: %d\n", existingDP->is_tame);
-                        fprintf(collision_file, "Wild is_tame: %d\n", newDP.is_tame);
+                        fprintf(collision_file, "🎉 COLLISION FOUND! 🎉\n\n");
+                        fprintf(collision_file, "Collision Point X: %08x%08x%08x%08x\n",
+                                tame->x.d0[3], tame->x.d0[2], tame->x.d0[1], tame->x.d0[0]);
+                        fprintf(collision_file, "\nTame kangaroo:\n");
+                        fprintf(collision_file, "  Start: %08x%08x%08x%08x\n",
+                                tame->start_position.d0[3], tame->start_position.d0[2],
+                                tame->start_position.d0[1], tame->start_position.d0[0]);
+                        fprintf(collision_file, "  Distance: %08x%08x%08x%08x\n",
+                                tame->distance.d0[3], tame->distance.d0[2],
+                                tame->distance.d0[1], tame->distance.d0[0]);
+                        fprintf(collision_file, "\nWild kangaroo:\n");
+                        fprintf(collision_file, "  Start: %08x%08x%08x%08x\n",
+                                wild->start_position.d0[3], wild->start_position.d0[2],
+                                wild->start_position.d0[1], wild->start_position.d0[0]);
+                        fprintf(collision_file, "  Distance: %08x%08x%08x%08x\n",
+                                wild->distance.d0[3], wild->distance.d0[2],
+                                wild->distance.d0[1], wild->distance.d0[0]);
+                        fprintf(collision_file, "\n💎 PRIVATE KEY: %08x%08x%08x%08x\n",
+                                private_key.d0[3], private_key.d0[2], private_key.d0[1], private_key.d0[0]);
+                        fprintf(collision_file, "\nTotal DPs: %lld\n", ctx->dpCount);
                         fclose(collision_file);
-                        printf("✅ Collision saved to COLLISION_FOUND.txt\n");
+                        printf("✅ Private key saved to COLLISION_FOUND.txt\n");
                     }
 
                     pthread_mutex_unlock(&ctx->dpMutex);
