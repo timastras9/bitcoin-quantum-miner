@@ -1,0 +1,8 @@
+🎉 COLLISION FOUND! 🎉
+Tame X: 029bfcdf2dce2db164d1e8336bd63c00
+Tame distance: 00000000000000000000000000101000
+Wild X: 029bfcdf2dce2db164d1e8336bd63c00
+Wild distance: 00000000000000000000000000101020
+Total DPs: 416
+Tame is_tame: 0
+Wild is_tame: 1

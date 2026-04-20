@@ -1,0 +1,7 @@
+🦘 KANGAROO RUN INFO
+Target Public Key X: c7a363246aeb7c8c991b2aa710abdf5cfff2991230b3a69fbe2dd4817c7c3e0a
+Target Public Key Y: 1298fdd70e448d2d799863026b4b2d4902b32148d6d1e5f815f5b0c005c9e21f
+Range Start: 200
+Range End: 400
+GPU Workers: 512
+DP Mask: 0x000000FF

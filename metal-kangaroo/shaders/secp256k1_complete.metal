@@ -191,7 +191,8 @@ uint256 uint256_inv_mod(uint256 a, uint256 p) {
 struct ECPoint {
     uint256 x;
     uint256 y;
-    bool is_infinity;
+    uint is_infinity;   // Changed from bool to uint for C compatibility
+    uint padding[3];     // Padding for alignment
 };
 
 // Check if two points are equal

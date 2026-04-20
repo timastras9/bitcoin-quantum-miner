@@ -35,7 +35,7 @@ typedef struct {
 // Configuration - OPTIMIZED
 // ============================================================================
 
-#define NUM_KANGAROOS 16384       // PROVEN STABLE: 16K kangaroos @ 100M jumps/sec
+#define NUM_KANGAROOS 2          // TESTING: 1 tame + 1 wild to verify EC math works
 #define JUMP_TABLE_SIZE 256       // Precomputed jump points
 #define DP_MASK 0x000000FF        // 8 bits zero = 1 in 256 points (WORKING - finds DPs consistently)
 #define MAX_DP_STORAGE 100000     // Store last 100K DPs for collision detection
@@ -58,6 +58,8 @@ typedef struct {
     id<MTLBuffer> jumpSizesBuffer;
     id<MTLBuffer> dpFlagsBuffer;
     id<MTLBuffer> startKeysBuffer;
+    id<MTLBuffer> targetPubkeyBuffer;
+    id<MTLBuffer> numKangaroosBuffer;
 
     DistinguishedPoint *dpStorage;
     long long dpCount;
@@ -277,6 +279,10 @@ MetalKangarooContext* metal_kangaroo_init(const char *shaderPath) {
                                                   options:MTLResourceStorageModeShared];
     ctx->startKeysBuffer = [ctx->device newBufferWithLength:NUM_KANGAROOS * sizeof(uint256_t)
                                                     options:MTLResourceStorageModeShared];
+    ctx->targetPubkeyBuffer = [ctx->device newBufferWithLength:sizeof(ECPoint)
+                                                       options:MTLResourceStorageModeShared];
+    ctx->numKangaroosBuffer = [ctx->device newBufferWithLength:sizeof(uint32_t)
+                                                        options:MTLResourceStorageModeShared];
 
     ctx->dpStorage = malloc(MAX_DP_STORAGE * sizeof(DistinguishedPoint));
     ctx->dpCount = 0;
@@ -324,6 +330,13 @@ void precompute_jump_table(MetalKangarooContext *ctx) {
 // ============================================================================
 
 void run_kangaroo_iteration(MetalKangarooContext *ctx) {
+    static int first_run = 1;
+    if (first_run) {
+        printf("🔧 First iteration starting...\n");
+        fflush(stdout);
+        first_run = 0;
+    }
+
     id<MTLCommandBuffer> commandBuffer = [ctx->commandQueue commandBuffer];
     id<MTLComputeCommandEncoder> encoder = [commandBuffer computeCommandEncoder];
 
@@ -350,8 +363,29 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
     [encoder dispatchThreadgroups:threadgroups threadsPerThreadgroup:threadgroupSize];
 
     [encoder endEncoding];
+
+    // Add completion handler to catch errors
+    [commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> buffer) {
+        if (buffer.error) {
+            NSLog(@"❌ GPU ERROR: %@", buffer.error);
+            NSLog(@"   Status: %ld", (long)buffer.status);
+        }
+    }];
+
     [commandBuffer commit];
     [commandBuffer waitUntilCompleted];
+
+    if (first_run) {
+        printf("✅ First GPU iteration completed!\n");
+        fflush(stdout);
+    }
+
+    // Check for errors after completion
+    if (commandBuffer.error) {
+        printf("❌ Metal command buffer error: %s\n", [[commandBuffer.error localizedDescription] UTF8String]);
+        printf("   Status: %ld\n", (long)commandBuffer.status);
+        exit(1);
+    }
 
     ctx->totalJumps += NUM_KANGAROOS;
 
@@ -374,18 +408,40 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
             newDP.distance = distances[i];
             newDP.start_position = startKeys[i];  // CRITICAL: Store where this kangaroo started!
             newDP.is_tame = (i < NUM_KANGAROOS / 2) ? 1 : 0;
+            newDP.kangaroo_id = i;  // Track which kangaroo found this DP
 
             // Check for collision with existing DPs
             long long checkLimit = (ctx->dpCount < MAX_DP_STORAGE) ? ctx->dpCount : MAX_DP_STORAGE;
             for (long long j = 0; j < checkLimit; j++) {
                 DistinguishedPoint *existingDP = &ctx->dpStorage[j];
 
-                // Collision: tame and wild meet at same X coordinate
+                // Skip if same kangaroo (duplicate DP from same kangaroo)
+                if (existingDP->kangaroo_id == newDP.kangaroo_id) continue;
+
+                // Collision: tame and wild meet at same X coordinate (check full 256 bits)
                 if (existingDP->is_tame != newDP.is_tame &&
                     existingDP->x.d0[0] == newDP.x.d0[0] &&
                     existingDP->x.d0[1] == newDP.x.d0[1] &&
                     existingDP->x.d0[2] == newDP.x.d0[2] &&
-                    existingDP->x.d0[3] == newDP.x.d0[3]) {
+                    existingDP->x.d0[3] == newDP.x.d0[3] &&
+                    existingDP->x.d1[0] == newDP.x.d1[0] &&
+                    existingDP->x.d1[1] == newDP.x.d1[1] &&
+                    existingDP->x.d1[2] == newDP.x.d1[2] &&
+                    existingDP->x.d1[3] == newDP.x.d1[3]) {
+
+                    // VALIDATION: Skip false positives from duplicate kangaroos
+                    // All tame kangaroos currently start at same position and follow identical paths
+                    // This causes false collisions - skip them
+                    bool distances_identical = (existingDP->distance.d0[0] == newDP.distance.d0[0] &&
+                                               existingDP->distance.d0[1] == newDP.distance.d0[1] &&
+                                               existingDP->distance.d0[2] == newDP.distance.d0[2] &&
+                                               existingDP->distance.d0[3] == newDP.distance.d0[3]);
+
+                    if (distances_identical) {
+                        pthread_mutex_unlock(&ctx->dpMutex);
+                        dpFlags[i] = 0;
+                        continue;  // Skip this false positive
+                    }
 
                     printf("\n🎉 COLLISION FOUND! 🎉\n");
 
@@ -393,10 +449,14 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
                     DistinguishedPoint *tame = existingDP->is_tame ? existingDP : &newDP;
                     DistinguishedPoint *wild = existingDP->is_tame ? &newDP : existingDP;
 
-                    printf("Tame distance: %08x%08x%08x%08x\n",
+                    printf("Tame distance: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+                           tame->distance.d1[3], tame->distance.d1[2],
+                           tame->distance.d1[1], tame->distance.d1[0],
                            tame->distance.d0[3], tame->distance.d0[2],
                            tame->distance.d0[1], tame->distance.d0[0]);
-                    printf("Wild distance: %08x%08x%08x%08x\n",
+                    printf("Wild distance: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+                           wild->distance.d1[3], wild->distance.d1[2],
+                           wild->distance.d1[1], wild->distance.d1[0],
                            wild->distance.d0[3], wild->distance.d0[2],
                            wild->distance.d0[1], wild->distance.d0[0]);
                     printf("Solution found after %lld DPs!\n", ctx->dpCount);
@@ -408,30 +468,41 @@ void run_kangaroo_iteration(MetalKangarooContext *ctx) {
                     uint256_sub(&private_key, &private_key, &wild->distance);
 
                     printf("\n💎 PRIVATE KEY FOUND! 💎\n");
-                    printf("Private Key: %08x%08x%08x%08x\n",
+                    printf("Private Key: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+                           private_key.d1[3], private_key.d1[2], private_key.d1[1], private_key.d1[0],
                            private_key.d0[3], private_key.d0[2], private_key.d0[1], private_key.d0[0]);
 
                     // SAVE COLLISION AND PRIVATE KEY TO FILE IMMEDIATELY!
                     FILE *collision_file = fopen("COLLISION_FOUND.txt", "w");
                     if (collision_file) {
                         fprintf(collision_file, "🎉 COLLISION FOUND! 🎉\n\n");
-                        fprintf(collision_file, "Collision Point X: %08x%08x%08x%08x\n",
+                        fprintf(collision_file, "Collision Point X: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+                                tame->x.d1[3], tame->x.d1[2], tame->x.d1[1], tame->x.d1[0],
                                 tame->x.d0[3], tame->x.d0[2], tame->x.d0[1], tame->x.d0[0]);
                         fprintf(collision_file, "\nTame kangaroo:\n");
-                        fprintf(collision_file, "  Start: %08x%08x%08x%08x\n",
+                        fprintf(collision_file, "  Start: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+                                tame->start_position.d1[3], tame->start_position.d1[2],
+                                tame->start_position.d1[1], tame->start_position.d1[0],
                                 tame->start_position.d0[3], tame->start_position.d0[2],
                                 tame->start_position.d0[1], tame->start_position.d0[0]);
-                        fprintf(collision_file, "  Distance: %08x%08x%08x%08x\n",
+                        fprintf(collision_file, "  Distance: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+                                tame->distance.d1[3], tame->distance.d1[2],
+                                tame->distance.d1[1], tame->distance.d1[0],
                                 tame->distance.d0[3], tame->distance.d0[2],
                                 tame->distance.d0[1], tame->distance.d0[0]);
                         fprintf(collision_file, "\nWild kangaroo:\n");
-                        fprintf(collision_file, "  Start: %08x%08x%08x%08x\n",
+                        fprintf(collision_file, "  Start: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+                                wild->start_position.d1[3], wild->start_position.d1[2],
+                                wild->start_position.d1[1], wild->start_position.d1[0],
                                 wild->start_position.d0[3], wild->start_position.d0[2],
                                 wild->start_position.d0[1], wild->start_position.d0[0]);
-                        fprintf(collision_file, "  Distance: %08x%08x%08x%08x\n",
+                        fprintf(collision_file, "  Distance: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+                                wild->distance.d1[3], wild->distance.d1[2],
+                                wild->distance.d1[1], wild->distance.d1[0],
                                 wild->distance.d0[3], wild->distance.d0[2],
                                 wild->distance.d0[1], wild->distance.d0[0]);
-                        fprintf(collision_file, "\n💎 PRIVATE KEY: %08x%08x%08x%08x\n",
+                        fprintf(collision_file, "\n💎 PRIVATE KEY: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+                                private_key.d1[3], private_key.d1[2], private_key.d1[1], private_key.d1[0],
                                 private_key.d0[3], private_key.d0[2], private_key.d0[1], private_key.d0[0]);
                         fprintf(collision_file, "\nTotal DPs: %lld\n", ctx->dpCount);
                         fclose(collision_file);
@@ -506,30 +577,137 @@ void solve_puzzle(MetalKangarooContext *ctx,
     uint256_from_hex(&rangeStart, rangeStartHex);
     uint256_from_hex(&rangeEnd, rangeEndHex);
 
-    // Half tame kangaroos (distributed across range)
-    for (int i = 0; i < NUM_KANGAROOS / 2; i++) {
-        uint256_add_int(&startKeys[i], &rangeStart, rand64() % 1000000);
-    }
+    // Parse target public key
+    ECPoint *targetPubkey = (ECPoint*)[ctx->targetPubkeyBuffer contents];
+    uint256_from_hex(&targetPubkey->x, targetPubKeyX);
+    uint256_from_hex(&targetPubkey->y, targetPubKeyY);
+    targetPubkey->is_infinity = 0;
+    targetPubkey->padding[0] = 0;
+    targetPubkey->padding[1] = 0;
+    targetPubkey->padding[2] = 0;
 
-    // Half wild kangaroos (starting from target)
+    printf("✅ Target pubkey set:\n");
+    printf("   X: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+           targetPubkey->x.d1[3], targetPubkey->x.d1[2], targetPubkey->x.d1[1], targetPubkey->x.d1[0],
+           targetPubkey->x.d0[3], targetPubkey->x.d0[2], targetPubkey->x.d0[1], targetPubkey->x.d0[0]);
+    printf("   Y: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+           targetPubkey->y.d1[3], targetPubkey->y.d1[2], targetPubkey->y.d1[1], targetPubkey->y.d1[0],
+           targetPubkey->y.d0[3], targetPubkey->y.d0[2], targetPubkey->y.d0[1], targetPubkey->y.d0[0]);
+
+    // Store number of kangaroos
+    uint32_t *numKangaroos = (uint32_t*)[ctx->numKangaroosBuffer contents];
+    *numKangaroos = NUM_KANGAROOS;
+
+    // Initialize tame kangaroos: set to generator point G
+    ECPoint *positions = (ECPoint*)[ctx->positionsBuffer contents];
+
+    uint256_t gx, gy;
+    uint256_from_hex(&gx, "79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798");
+    uint256_from_hex(&gy, "483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8");
+
+    // Calculate range size for tame kangaroos (works for ranges that fit in uint64_t)
+    uint64_t range_size;
+    if (rangeEnd.d0[0] >= rangeStart.d0[0]) {
+        range_size = rangeEnd.d0[0] - rangeStart.d0[0];
+    } else {
+        range_size = 1000000; // Fallback for large ranges
+    }
+    if (range_size == 0) range_size = 1;
+
+    // For now, all tame kangaroos start at rangeStart (e.g., 512 for Puzzle #10)
+    // This is simpler than computing individual k*G for each kangaroo
+    uint256_t tame_start_position_x, tame_start_position_y;
+
+    // For Puzzle #10: 512 * G (computed using proper EC math in Go)
+    uint256_from_hex(&tame_start_position_x, "465370b287a79ff3905a857a9cf918d50adbc968d9e159d0926e2c00ef34a24d");
+    uint256_from_hex(&tame_start_position_y, "35e531b38368c082a4af8bdafdeec2c1588e09b215d37a10a2f8fb20b33887f4");
+
+    printf("🔍 DEBUG: Tame start position (512*G) should be:\n");
+    printf("   X: %08x%08x%08x%08x%08x%08x%08x%08x\n",
+           tame_start_position_x.d1[3], tame_start_position_x.d1[2], tame_start_position_x.d1[1], tame_start_position_x.d1[0],
+           tame_start_position_x.d0[3], tame_start_position_x.d0[2], tame_start_position_x.d0[1], tame_start_position_x.d0[0]);
+
+    // Initialize kangaroo starting keys and positions
+    // For Puzzle #10 testing: all tame kangaroos start at rangeStart (512)
+    // TODO: For production, tames should start at random positions within range
+    for (int i = 0; i < NUM_KANGAROOS; i++) {
+        if (i < NUM_KANGAROOS / 2) {
+            // Tame: all start at range start (512 for Puzzle #10)
+            startKeys[i] = rangeStart;
+            // Set position to rangeStart * G (512*G)
+            positions[i].x = tame_start_position_x;
+            positions[i].y = tame_start_position_y;
+            positions[i].is_infinity = 0;
+            positions[i].padding[0] = 0;
+            positions[i].padding[1] = 0;
+            positions[i].padding[2] = 0;
+        } else {
+            // Wild: start at 0 (distance measured from target_pubkey)
+            memset(&startKeys[i], 0, sizeof(uint256_t));
+        }
+    }
+    printf("✅ Tame kangaroos initialized to start at range beginning (%llu)\n", rangeStart.d0[0]);
+
+    // Wild kangaroos start at G (will be moved to target_pubkey by GPU init kernel)
     for (int i = NUM_KANGAROOS / 2; i < NUM_KANGAROOS; i++) {
-        memcpy(&startKeys[i], &rangeStart, sizeof(uint256_t));
+        positions[i].x = gx;
+        positions[i].y = gy;
+        positions[i].is_infinity = 0;
+        positions[i].padding[0] = 0;
+        positions[i].padding[1] = 0;
+        positions[i].padding[2] = 0;
     }
 
-    // Initialize kangaroo positions on GPU
+    // Initialize all distances to zero and DP flags to false
+    uint256_t *distances = (uint256_t*)[ctx->distancesBuffer contents];
+    uint32_t *dpFlags = (uint32_t*)[ctx->dpFlagsBuffer contents];
+    for (int i = 0; i < NUM_KANGAROOS; i++) {
+        memset(&distances[i], 0, sizeof(uint256_t));
+        dpFlags[i] = 0;
+    }
+    printf("✅ Distances and flags initialized\n");
+
+    // Initialize kangaroo positions on GPU (only wild kangaroos)
+    printf("🔧 Dispatching wild kangaroo init kernel...\n");
+    fflush(stdout);
+
     id<MTLCommandBuffer> initBuffer = [ctx->commandQueue commandBuffer];
     id<MTLComputeCommandEncoder> initEncoder = [initBuffer computeCommandEncoder];
 
     [initEncoder setComputePipelineState:ctx->initPipeline];
-    [initEncoder setBuffer:ctx->startKeysBuffer offset:0 atIndex:0];
-    [initEncoder setBuffer:ctx->positionsBuffer offset:0 atIndex:1];
+    [initEncoder setBuffer:ctx->positionsBuffer offset:0 atIndex:0];
+    [initEncoder setBuffer:ctx->targetPubkeyBuffer offset:0 atIndex:1];
+    [initEncoder setBuffer:ctx->numKangaroosBuffer offset:0 atIndex:2];
 
     MTLSize threadgroupSize = MTLSizeMake(512, 1, 1);
     MTLSize threadgroups = MTLSizeMake((NUM_KANGAROOS + 511) / 512, 1, 1);
     [initEncoder dispatchThreadgroups:threadgroups threadsPerThreadgroup:threadgroupSize];
     [initEncoder endEncoding];
+    printf("🔧 Committing init buffer...\n");
+    fflush(stdout);
+
     [initBuffer commit];
+    printf("🔧 Waiting for init completion...\n");
+    fflush(stdout);
+
     [initBuffer waitUntilCompleted];
+    printf("✅ Init completed!\n");
+    fflush(stdout);
+
+    // DEBUG: Check first few positions
+    ECPoint *debugPos = (ECPoint*)[ctx->positionsBuffer contents];
+    printf("🔍 First 3 positions after init:\n");
+    for (int i = 0; i < 3; i++) {
+        printf("  [%d] X=%08x... Y=%08x... inf=%d\n", i,
+               debugPos[i].x.d0[0], debugPos[i].y.d0[0], debugPos[i].is_infinity);
+    }
+    printf("  [%d] X=%08x... Y=%08x... inf=%d (WILD)\n", NUM_KANGAROOS/2,
+           debugPos[NUM_KANGAROOS/2].x.d0[0], debugPos[NUM_KANGAROOS/2].y.d0[0],
+           debugPos[NUM_KANGAROOS/2].is_infinity);
+    printf("  [%d] X=%08x... Y=%08x... inf=%d (WILD)\n", NUM_KANGAROOS-1,
+           debugPos[NUM_KANGAROOS-1].x.d0[0], debugPos[NUM_KANGAROOS-1].y.d0[0],
+           debugPos[NUM_KANGAROOS-1].is_infinity);
+    fflush(stdout);
 
     printf("🚀 Starting kangaroo hunt...\n");
     fflush(stdout);
@@ -538,14 +716,23 @@ void solve_puzzle(MetalKangarooContext *ctx,
     while (1) {
         run_kangaroo_iteration(ctx);
 
-        // Progress report every 4M jumps
-        if (ctx->totalJumps % 4000000 == 0) {
+        // Progress report every 1M jumps with detailed metrics
+        if (ctx->totalJumps % 1000000 == 0 && ctx->totalJumps > 0) {
             time_t elapsed = time(NULL) - ctx->startTime;
             if (elapsed == 0) elapsed = 1;
-            double rate = (double)ctx->totalJumps / elapsed;
+            double jumpRate = (double)ctx->totalJumps / elapsed;
+            double dpRate = (double)ctx->dpCount / elapsed;
 
-            printf("🦘 Jumps: %llu | DPs: %lld | %.0fM jumps/sec | %lds\n",
-                   ctx->totalJumps, ctx->dpCount, rate/1000000.0, elapsed);
+            // Count tame vs wild DPs
+            long long tameCount = 0, wildCount = 0;
+            for (long long i = 0; i < ctx->dpCount && i < MAX_DP_STORAGE; i++) {
+                if (ctx->dpStorage[i].is_tame) tameCount++;
+                else wildCount++;
+            }
+
+            printf("📊 Jumps: %lluM | DPs: %lld (T:%lld W:%lld) | %.1fM j/s | %.1f DP/s | %lds\n",
+                   ctx->totalJumps/1000000, ctx->dpCount, tameCount, wildCount,
+                   jumpRate/1000000.0, dpRate, elapsed);
             fflush(stdout);
         }
     }
@@ -575,11 +762,12 @@ int main(int argc, char **argv) {
 
     // Puzzle 135: 13.5 BTC (~$608K USD)
     // Address: 16RGFo6hjq9ym6Pj7N5H7L1NR1rVPJyw2v
+    // TEST: Puzzle #10 - Private key 0x3FF (known, should solve instantly!)
     solve_puzzle(ctx,
-                 "145d2611c823a396ef6712ce0f712f09b9b4f3135e3e0aa3230fb9b6d08d1e16",  // Compressed 02 prefix
-                 "0000000000000000000000000000000000000000000000000000000000000000",  // Y coordinate (derive from x with 02 prefix)
-                 "20000000000000000000000000000000000",  // 2^134
-                 "40000000000000000000000000000000000"); // 2^135
+                 "c7a363246aeb7c8c991b2aa710abdf5cfff2991230b3a69fbe2dd4817c7c3e0a",  // X coordinate
+                 "1298fdd70e448d2d799863026b4b2d4902b32148d6d1e5f815f5b0c005c9e21f",  // Y coordinate
+                 "200",  // 512
+                 "400"); // 1024
 
     return 0;
 }

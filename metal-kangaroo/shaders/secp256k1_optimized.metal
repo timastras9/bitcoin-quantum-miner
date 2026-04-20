@@ -391,25 +391,27 @@ inline JacobianPoint scalar_mult_windowed(uint256 k, AffinePoint p_affine) {
     return result;
 }
 
+// Hash x-coordinate to get jump index
+inline uint hash_to_jump_index(uint256 x, uint table_size) {
+    // Simple hash: use lowest bits of x
+    return x.d0[0] % table_size;
+}
+
 // ============================================================================
 // Metal Kernels - Optimized
 // ============================================================================
 
 kernel void init_kangaroos_optimized(
-    device const uint256* start_keys [[buffer(0)]],
-    device AffinePoint* positions [[buffer(1)]],
+    device AffinePoint* positions [[buffer(0)]],
+    constant AffinePoint* target_pubkey [[buffer(1)]],
+    constant uint32_t* num_kangaroos [[buffer(2)]],
     uint gid [[thread_position_in_grid]])
 {
-    // Use real generator point G
-    AffinePoint g;
-    g.x = GX;
-    g.y = GY;
-    g.is_infinity = 0;
-    g.padding[0] = 0;
-    g.padding[1] = 0;
-    g.padding[2] = 0;
-
-    positions[gid] = g;
+    // Initialize wild kangaroos (second half) with target public key
+    uint32_t midpoint = (*num_kangaroos) / 2;
+    if (gid >= midpoint && gid < (*num_kangaroos)) {
+        positions[gid] = *target_pubkey;
+    }
 }
 
 kernel void kangaroo_jump_optimized(
@@ -423,15 +425,18 @@ kernel void kangaroo_jump_optimized(
     AffinePoint pos = positions[gid];
     if (pos.is_infinity) return;
 
-    // Hash to jump index
-    uint jump_idx = pos.x.d0[0] % table_size;
+    // Determine jump index from x-coordinate
+    uint jump_idx = hash_to_jump_index(pos.x, table_size);
 
-    // Add jump using fast mixed addition
-    AffinePoint jump = jump_points[jump_idx];
+    // Convert to Jacobian for fast addition
     JacobianPoint pos_jac = to_jacobian(pos);
-    JacobianPoint result = jacobian_add_mixed(pos_jac, jump);
 
-    positions[gid] = to_affine(result);
+    // Add jump point using fast Jacobian mixed addition
+    AffinePoint jump_point = jump_points[jump_idx];
+    JacobianPoint result_jac = jacobian_add_mixed(pos_jac, jump_point);
+
+    // Convert back to affine
+    positions[gid] = to_affine(result_jac);
 
     // Update distance
     uint256 jump_size = jump_sizes[jump_idx];
